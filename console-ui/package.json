@@ -57,5 +57,10 @@
     "typescript": "^7.0.2",
     "typescript-lsp": "^0.0.7",
     "vite": "^8.4.0"
+  },
+  "overrides": {
+    "tsc-prog": {
+      "typescript": "^6.0.3"
+    }
   }
 }
