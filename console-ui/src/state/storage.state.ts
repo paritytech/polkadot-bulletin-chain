@@ -257,17 +257,6 @@ export async function fetchTransactionInfo(
   }
 }
 
-// Recent storage events
-export interface StorageEvent {
-  blockNumber: number;
-  blockHash: string;
-  index: number;
-  who?: string;
-  contentHash: Uint8Array;
-}
-
-const recentEventsSubject = new BehaviorSubject<StorageEvent[]>([]);
-
 // Auto-refresh authorization when account or API changes
 combineLatest([api$, selectedAccount$]).pipe(
   switchMap(([api, account]) => {
@@ -289,7 +278,6 @@ export const [usePreimageAuth] = bind(preimageAuthSubject, null);
 export const [usePreimageAuthLoading] = bind(preimageAuthLoadingSubject, false);
 export const [usePreimageAuthorizations] = bind(preimageAuthsSubject, []);
 export const [usePreimageAuthsLoading] = bind(preimageAuthsLoadingSubject, false);
-export const [useRecentStorageEvents] = bind(recentEventsSubject, []);
 
 // Direct access
 export const authorization$ = authorizationSubject.asObservable();
