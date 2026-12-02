@@ -10,11 +10,14 @@ import { Upload } from "@/pages/Upload/Upload";
 import { Download } from "@/pages/Download/Download";
 import { Renew } from "@/pages/Renew/Renew";
 import { Explorer } from "@/pages/Explorer/Explorer";
+import { Feed } from "@/pages/Feed/Feed";
 import { Authorizations } from "@/pages/Authorizations/Authorizations";
 import { Accounts } from "@/pages/Accounts/Accounts";
 import { Ops } from "@/pages/Ops/Ops";
 import { Hop } from "@/pages/Hop/Hop";
 import { restoreWalletConnection } from "@/state/wallet.state";
+// Scans uploads from connect, before the Live Feed page is ever opened.
+import "@/state/feed.state";
 
 export default function App() {
   useEffect(() => {
@@ -31,6 +34,7 @@ export default function App() {
             <Route path="/download" element={<Download />} />
             <Route path="/renew" element={<Renew />} />
             <Route path="/explorer" element={<Explorer />} />
+            <Route path="/feed" element={<Feed />} />
             <Route path="/authorizations" element={<Authorizations />} />
             <Route path="/accounts" element={<Accounts />} />
             <Route path="/hop" element={<Hop />} />
