@@ -128,15 +128,12 @@ export function decodeExtrinsic(rawBytes: Uint8Array, dec: ExtrinsicDecoder): De
   };
 }
 
+// PAPI decodes `AccountId32` as an SS58 string in the chain's format.
 function extractAccountId(addr: unknown): string | undefined {
+  if (typeof addr === "string") return addr;
   if (addr && typeof addr === "object" && "type" in addr && "value" in addr) {
     const a = addr as { type: string; value: unknown };
-    if (a.type === "Id" && a.value instanceof Uint8Array) {
-      return "0x" + Array.from(a.value).map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-  }
-  if (addr instanceof Uint8Array && addr.length === 32) {
-    return "0x" + Array.from(addr).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (a.type === "Id" && typeof a.value === "string") return a.value;
   }
   return undefined;
 }
