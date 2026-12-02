@@ -7,7 +7,9 @@ use super::config::*;
 use anyhow::{anyhow, Context, Result};
 use std::{path::PathBuf, process::Stdio, time::Duration};
 use tokio::io::{AsyncRead, AsyncReadExt};
-use zombienet_sdk::{LocalFileSystem, Network, NetworkConfig, NetworkConfigBuilder};
+use zombienet_sdk::{
+	GlobalSettingsBuilder, LocalFileSystem, Network, NetworkConfig, NetworkConfigBuilder,
+};
 
 pub fn arg_value(args: &[String], name: &str) -> Option<String> {
 	let name_with_equals = format!("{name}=");
@@ -154,6 +156,9 @@ pub fn verify_parachain_binaries() -> Result<()> {
 	Ok(())
 }
 
+/// The runtime enforces `RelayParentOffset`; only the slot-based collator can satisfy it.
+const SLOT_BASED_AUTHORING: &str = "--authoring=slot-based";
+
 /// Parachain network: 3 relay validators (for stable GRANDPA finality) + 1 collator.
 pub fn build_parachain_network_config_three_relay_validators(
 	para_node_args: Vec<String>,
@@ -184,7 +189,10 @@ fn parachain_network_config(
 	let relay_args2 = relay_args.clone();
 	let relay_args3 = relay_args.clone();
 
-	let para_args: Vec<_> = para_node_args.iter().map(|s| s.as_str().into()).collect();
+	let para_args: Vec<_> = std::iter::once(SLOT_BASED_AUTHORING)
+		.chain(para_node_args.iter().map(String::as_str))
+		.map(Into::into)
+		.collect();
 
 	let relay_chain = get_relay_chain();
 	let para_id = get_para_id();
@@ -196,9 +204,9 @@ fn parachain_network_config(
 			relaychain
 				.with_chain(relay_chain.as_str())
 				.with_default_command(relay_binary.as_str())
-				.with_node(|node| node.with_name("alice").validator(true).with_args(relay_args))
-				.with_node(|node| node.with_name("bob").validator(true).with_args(relay_args2))
-				.with_node(|node| node.with_name("charlie").validator(true).with_args(relay_args3))
+				.with_validator(|node| node.with_name("alice").with_args(relay_args))
+				.with_validator(|node| node.with_name("bob").with_args(relay_args2))
+				.with_validator(|node| node.with_name("charlie").with_args(relay_args3))
 		})
 		.with_parachain(|parachain| {
 			let parachain =
@@ -215,15 +223,22 @@ fn parachain_network_config(
 					.with_args(para_args)
 			})
 		})
-		.with_global_settings(|gs| match std::env::var("ZOMBIENET_SDK_BASE_DIR") {
-			Ok(val) => gs.with_base_dir(val),
-			_ => gs,
-		})
+		.with_global_settings(global_settings)
 		.build()
 		.map_err(|errs| {
 			let message = errs.into_iter().map(|e| e.to_string()).collect::<Vec<_>>().join(", ");
 			anyhow!("config errs: {message}")
 		})
+}
+
+/// Some tests stop and re-spawn nodes outside zombienet, which its watcher would treat as a
+/// crash and tear the network down.
+fn global_settings(gs: GlobalSettingsBuilder) -> GlobalSettingsBuilder {
+	let gs = gs.with_tear_down_on_failure(false);
+	match std::env::var("ZOMBIENET_SDK_BASE_DIR") {
+		Ok(val) => gs.with_base_dir(val),
+		_ => gs,
+	}
 }
 
 fn retention_period_genesis_overrides(retention_period: u32) -> serde_json::Value {
@@ -243,7 +258,10 @@ pub fn build_parachain_network_config_three_collators(
 	let relay_args2 = relay_args.clone();
 	let relay_args3 = relay_args.clone();
 
-	let para_args: Vec<_> = para_node_args.iter().map(|s| s.as_str().into()).collect();
+	let para_args: Vec<_> = std::iter::once(SLOT_BASED_AUTHORING)
+		.chain(para_node_args.iter().map(String::as_str))
+		.map(Into::into)
+		.collect();
 	let para_args2 = para_args.clone();
 	let para_args3 = para_args.clone();
 
@@ -255,9 +273,9 @@ pub fn build_parachain_network_config_three_collators(
 			relaychain
 				.with_chain(relay_chain.as_str())
 				.with_default_command(relay_binary.as_str())
-				.with_node(|node| node.with_name("alice").validator(true).with_args(relay_args))
-				.with_node(|node| node.with_name("bob").validator(true).with_args(relay_args2))
-				.with_node(|node| node.with_name("charlie").validator(true).with_args(relay_args3))
+				.with_validator(|node| node.with_name("alice").with_args(relay_args))
+				.with_validator(|node| node.with_name("bob").with_args(relay_args2))
+				.with_validator(|node| node.with_name("charlie").with_args(relay_args3))
 		})
 		.with_parachain(|parachain| {
 			parachain
@@ -286,10 +304,7 @@ pub fn build_parachain_network_config_three_collators(
 						.with_args(para_args3)
 				})
 		})
-		.with_global_settings(|gs| match std::env::var("ZOMBIENET_SDK_BASE_DIR") {
-			Ok(val) => gs.with_base_dir(val),
-			_ => gs,
-		})
+		.with_global_settings(global_settings)
 		.build()
 		.map_err(|errs| {
 			let message = errs.into_iter().map(|e| e.to_string()).collect::<Vec<_>>().join(", ");
