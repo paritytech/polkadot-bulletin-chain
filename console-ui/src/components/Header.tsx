@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import { Link, useLocation } from "react-router-dom";
-import { Database, Upload, Download, RefreshCw, Search, Shield, Wallet, Menu, AlertTriangle, HelpCircle, BookOpen, ExternalLink, ChevronDown, X, Activity, Boxes } from "lucide-react";
+import { Database, Upload, Download, RefreshCw, Search, Shield, Wallet, Menu, AlertTriangle, HelpCircle, BookOpen, ExternalLink, ChevronDown, X, Activity, Boxes, Radio } from "lucide-react";
 
 // Brand icons were removed in lucide-react 1.x — inline the Github icon SVG from 0.577.0
 const GithubIcon = ({ className }: { className?: string }) => (
@@ -41,6 +41,7 @@ const navItems = [
   { path: "/", label: "Dashboard", icon: Database, requiresAuth: false },
   { path: "/authorizations", label: "Faucet", icon: Shield, requiresAuth: false },
   { path: "/explorer", label: "Explorer", icon: Search, requiresAuth: false },
+  { path: "/feed", label: "Live Feed", icon: Radio, requiresAuth: false },
   { path: "/upload", label: "Upload", icon: Upload, requiresAuth: true },
   { path: "/download", label: "Download", icon: Download, requiresAuth: false },
   { path: "/renew", label: "Renew", icon: RefreshCw, requiresAuth: true },
