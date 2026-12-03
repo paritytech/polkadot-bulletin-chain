@@ -5,7 +5,7 @@
 //!
 //! Bulletin Westend trusts the relay chain and sibling system parachains to teleport WND
 //! (`ConcreteAssetFromSystem`), so it trusts Asset Hub. Asset Hub Westend trusts sibling parachains
-//! with an id below 2000 the same way, and Bulletin Westend (para 2487) explicitly for WND.
+//! with an id below 2000 the same way, which covers Bulletin Westend (para 1010).
 
 use crate::{
 	chains::{asset_hub_westend::PARA_ID as ASSET_HUB_PARA_ID, AssetHubWestend},
