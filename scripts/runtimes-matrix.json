@@ -65,7 +65,7 @@
     },
     "external_runtime": {
       "repo": "https://github.com/paseo-network/runtimes.git",
-      "ref": "edb16707e3305277b94876b17c201a2f3a50c401",
+      "ref": "0b3eb1743869e10080a16da3931857d8ef287cde",
       "path": "./system-parachains/bulletin-paseo"
     }
   }
