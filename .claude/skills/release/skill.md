@@ -42,7 +42,7 @@ Each runtime is released independently — one tag triggers one runtime build.
    git push origin v<VERSION>-<network>
    ```
 
-5. **Download WASM**: The [Release CI](https://github.com/paritytech/polkadot-bulletin-chain/actions/workflows/release.yml) builds the WASM artifact for the runtime matching the tag suffix. **Note:** CI takes a long time (15-30+ minutes). Do NOT poll or check CI status repeatedly — tell the user you are waiting and ask them to notify you when the release is ready. Once notified, download with: `gh release download <TAG> -p "*.wasm" -D .`
+5. **Download WASM**: The [Release CI](https://github.com/paritytech/polkadot-bulletin-chain/actions/workflows/release.yml) builds the WASM artifact for the runtime matching the tag suffix. A `-paseo` tag is published only after the polkadot-pop-e2e release gate passes; if it fails, no release is created and the run summary says why. **Note:** CI takes a long time (15-30+ minutes, plus ~30-40 for the paseo gate). Do NOT poll or check CI status repeatedly — tell the user you are waiting and ask them to notify you when the release is ready. Once notified, download with: `gh release download <TAG> -p "*.wasm" -D .`
 
 6. **Upgrade**: Use the upgrade script in `examples/`:
    ```bash
