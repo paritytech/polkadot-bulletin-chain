@@ -66,18 +66,37 @@ jobs:
             ${{ steps.srtool_build.outputs.wasm_compressed }}
             ${{ steps.config.outputs.name }}_srtool_output.json
 
+  # Paseo releases go through the polkadot-pop-e2e release gate before they are
+  # published: it forks previewnet and paseo-next-v2, upgrades Bulletin to this
+  # build and runs the chain tests. Westend has no gated network.
+  chain-tests:
+    needs: [build-runtime]
+    if: endsWith(github.ref_name, '-paseo')
+    # A called workflow inherits the caller's token; it only reads this run's artifacts.
+    permissions:
+      contents: read
+    uses: paritytech/polkadot-pop-e2e/.github/workflows/release-gate.yml@main
+    with:
+      environment: previewnet,paseo-next-v2
+      runtime_bulletin: artifact:bulletin-paseo-runtime
+      runs_on: parity-large
+
   publish-release:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    needs: [build-runtime]
+    needs: [build-runtime, chain-tests]
+    # Westend tags skip the gate; a paseo tag is published only when it passes.
+    if: ${{ !cancelled() && needs.build-runtime.result == 'success' && (needs.chain-tests.result == 'success' || needs.chain-tests.result == 'skipped') }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Download all artifacts
+      # By name: the release gate uploads its own artifacts into this run.
+      - name: Download runtime artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: ${{ needs.build-runtime.outputs.name }}-runtime
           path: artifacts
 
       - name: Prepare release assets
