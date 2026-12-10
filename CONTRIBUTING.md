@@ -39,7 +39,7 @@ Contributions are accepted under the project's existing licenses:
 | Component | License |
 |---|---|
 | Runtimes, applications (`runtimes/`, `console-ui/`) | GPL-3.0-only |
-| Pallets, SDKs, libraries, tools (`pallets/`, `sdk/`, `examples/`, `scripts/`) | Apache-2.0 |
+| SDKs, libraries, tools (`sdk/`, `examples/`, `scripts/`) | Apache-2.0 |
 
 By submitting a pull request, you agree that your contributions will be licensed under the applicable license for the component you are modifying.
 
