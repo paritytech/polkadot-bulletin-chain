@@ -2,7 +2,6 @@
   {
     "name": "bulletin-westend",
     "package": "bulletin-westend-runtime",
-    "path": "runtimes/bulletin-westend",
     "integration_tests": true,
     "data_renewal": true,
     "try_runtime": {
@@ -11,9 +10,10 @@
         { "name": "westend", "uris": ["wss://westend-bulletin-rpc.polkadot.io"] }
       ]
     },
-    "benchmarks_templates": {
-      "pallet_xcm_benchmarks::generic": "templates/xcm-bench-template.hbs",
-      "pallet_xcm_benchmarks::fungible": "templates/xcm-bench-template.hbs"
+    "external_runtime": {
+      "repo": "https://github.com/paritytech/polkadot-sdk.git",
+      "ref": "f9251a69b062dc831485ea908916cd68d9d61982",
+      "path": "./cumulus/parachains/runtimes/bulletin/bulletin-westend"
     }
   },
   {
