@@ -152,9 +152,11 @@ A React 19 + Vite web application for interacting with the Bulletin Chain in the
 
 ## Build
 
+The pallets and the Westend runtime are in [polkadot-sdk](https://github.com/paritytech/polkadot-sdk): `substrate/frame/bulletin` and `cumulus/parachains/runtimes/bulletin/bulletin-westend`. This repository contains the Paseo runtime and uses the pallets from crates.io.
+
 ```bash
 # Build production runtime
-cargo build --profile production -p bulletin-westend-runtime --features on-chain-release-build
+cargo build --profile production -p bulletin-paseo-runtime --features on-chain-release-build
 
 # Build with runtime benchmarks enabled
 cargo build --release --features runtime-benchmarks
@@ -162,18 +164,15 @@ cargo build --release --features runtime-benchmarks
 # Run all tests
 cargo test
 
-# Run pallet tests
-cargo test -p pallet-bulletin-transaction-storage
-
 # Run runtime tests
-cargo test -p bulletin-westend-runtime
+cargo test -p bulletin-paseo-runtime
 ```
 
 ## Benchmarking
 
 ```bash
 # Run benchmarks for a specific runtime
-python3 scripts/cmd/cmd.py bench --runtime bulletin-westend
+python3 scripts/cmd/cmd.py bench --runtime bulletin-paseo
 
 # Run all benchmarks
 python3 scripts/cmd/cmd.py bench

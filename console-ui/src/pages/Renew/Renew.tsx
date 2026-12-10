@@ -599,8 +599,9 @@ export function Renew() {
 
   // Renew each selected CID with its own signed extrinsic. The chain's
   // ValidateStorageCalls extension rejects store/renew wrapped in Utility
-  // batches (`pallets/transaction-storage/src/extension.rs:244`), so batching
-  // isn't an option — sequential per-CID renewals are required.
+  // batches (polkadot-sdk:
+  // `substrate/frame/bulletin/transaction-storage/src/extension.rs`), so
+  // batching isn't an option — sequential per-CID renewals are required.
   const handleBatchRenew = useCallback(async (action: RenewAction) => {
     if (!api || !selectedAccount?.txCreator) return;
 

@@ -13,16 +13,15 @@ Guide the user through runtime releases. Reference `docs/playbook.md` for full d
 /release <network>
 ```
 
-**Networks**: `westend`, `paseo`
+**Networks**: `paseo`
 
-Each runtime is released independently — one tag triggers one runtime build.
+The `westend` runtime is in polkadot-sdk (`cumulus/parachains/runtimes/bulletin/bulletin-westend`) and is not released from this repository.
 
 ## Steps
 
 1. **Pre-checks** (optional): `cargo test && cargo clippy --all-targets --all-features --workspace -- -D warnings`
 
-2. **Bump spec_version** in the appropriate runtime file:
-   - westend: `runtimes/bulletin-westend/src/lib.rs`
+2. **Bump spec_version** in the runtime file:
    - paseo: `runtimes/bulletin-paseo/src/lib.rs`
 
 3. **Create a PR** with the version bump:
@@ -34,7 +33,7 @@ Each runtime is released independently — one tag triggers one runtime build.
    gh pr create --title "Bump <network> spec_version to <VERSION>"
    ```
 
-4. **Merge the PR** and **tag the release** on main. Tag must end in `-westend` or `-paseo` — the suffix tells CI which runtime to build:
+4. **Merge the PR** and **tag the release** on main. Tag must end in `-paseo`:
    ```bash
    gh pr merge <PR_NUMBER> --squash
    git checkout main && git pull
@@ -68,22 +67,14 @@ Options:
 
 ## Versioning Scheme
 
-Each runtime has its own independent tag track, distinguished by suffix:
-
 | Network  | Format             | Examples                                  |
 |----------|--------------------|-------------------------------------------|
-| westend  | `v0.0.X-westend`   | v0.0.10-westend → v0.0.11-westend         |
 | paseo    | `v0.0.X-paseo`     | v0.0.1-paseo → v0.0.2-paseo               |
 
-- Westend and paseo bump independently — bumping westend does not bump paseo.
 - Bare `vX.Y.Z` tags (no suffix) are not picked up by Release CI and will not produce artifacts.
 
-When determining the next version for a network, filter tags by suffix:
+To determine the next version:
 
 ```bash
-# next westend version
-git tag --list 'v*-westend' --sort=-v:refname | head -1
-
-# next paseo version
 git tag --list 'v*-paseo' --sort=-v:refname | head -1
 ```

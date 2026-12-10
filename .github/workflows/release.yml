@@ -3,7 +3,6 @@ name: Release
 on:
   push:
     tags:
-      - 'v[0-9]*-westend'
       - 'v[0-9]*-paseo'
 
 permissions: {}
@@ -23,20 +22,14 @@ jobs:
         id: config
         run: |
           TAG="${GITHUB_REF_NAME}"
-          if [[ "$TAG" == *-westend ]]; then
-            {
-              echo "name=bulletin-westend"
-              echo "package=bulletin-westend-runtime"
-              echo "path=runtimes/bulletin-westend"
-            } >> "$GITHUB_OUTPUT"
-          elif [[ "$TAG" == *-paseo ]]; then
+          if [[ "$TAG" == *-paseo ]]; then
             {
               echo "name=bulletin-paseo"
               echo "package=bulletin-paseo-runtime"
               echo "path=runtimes/bulletin-paseo"
             } >> "$GITHUB_OUTPUT"
           else
-            echo "Tag $TAG does not end in -westend or -paseo" >&2
+            echo "Tag $TAG does not end in -paseo" >&2
             exit 1
           fi
 
@@ -68,7 +61,7 @@ jobs:
 
   # Paseo releases go through the polkadot-pop-e2e release gate before they are
   # published: it forks previewnet and paseo-next-v2, upgrades Bulletin to this
-  # build and runs the chain tests. Westend has no gated network.
+  # build and runs the chain tests.
   chain-tests:
     needs: [build-runtime]
     if: endsWith(github.ref_name, '-paseo')
@@ -86,7 +79,7 @@ jobs:
     permissions:
       contents: write
     needs: [build-runtime, chain-tests]
-    # Westend tags skip the gate; a paseo tag is published only when it passes.
+    # A paseo tag is published only when it passes the gate.
     if: ${{ !cancelled() && needs.build-runtime.result == 'success' && (needs.chain-tests.result == 'success' || needs.chain-tests.result == 'skipped') }}
     steps:
       - name: Checkout

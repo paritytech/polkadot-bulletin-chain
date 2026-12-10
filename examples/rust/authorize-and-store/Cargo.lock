@@ -816,7 +816,9 @@ dependencies = [
 
 [[package]]
 name = "bulletin-transaction-storage-primitives"
-version = "0.1.0"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dca4cc4a313c48d83504655b24365f5dc9dbee23609977794f397f57581e8cc6"
 dependencies = [
  "cid",
  "parity-scale-codec",
