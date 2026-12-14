@@ -50,7 +50,11 @@ git push origin --tags
 
 ### Step 5: Download WASM from CI
 
-Monitor [Release CI](https://github.com/paritytech/polkadot-bulletin-chain/actions/workflows/release.yml). Once the tag build completes, download the artifact:
+Monitor [Release CI](https://github.com/paritytech/polkadot-bulletin-chain/actions/workflows/release.yml).
+
+A `-paseo` tag is published only after the [polkadot-pop-e2e release gate](https://github.com/paritytech/polkadot-pop-e2e#the-release-gate) passes: it forks previewnet and paseo-next-v2, upgrades Bulletin to the build and runs the chain tests (adds ~30-40 min). If it fails, no release is created; the run summary says why.
+
+Once the tag build completes, download the artifact:
 
 ```shell
 gh release download <TAG> -p "*.wasm" -D .
@@ -61,6 +65,8 @@ The release includes:
 - Blake2-256 hash in release notes
 
 ### Step 6: Apply Runtime Upgrade
+
+**Before applying:** every collator must already run with `--authoring slot-based`. The runtime enforces `RelayParentOffset = 1`, which the lookahead collator cannot satisfy, so a lookahead collator stops proposing after the upgrade.
 
 **If `<UPGRADE_METHOD>` = sudo:**
 
