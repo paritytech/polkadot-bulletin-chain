@@ -170,6 +170,69 @@ Measures Bitswap (IPFS) read performance by sweeping concurrency levels (1, 2, 4
 
 Stores `--iterations` unique 128KB items on-chain, then creates N independent Bitswap clients at each concurrency level. Each client reads all items sequentially while all N clients run in parallel. Reports aggregate reads/s, latency percentiles, and data integrity verification per level.
 
+#### `hop read-throughput`
+
+Measures how fast parallel clients write to the HOP pool and then read from it.
+
+```bash
+# 1 GiB (1024 x 1 MiB) from 8 parallel writers with 8 accounts over two nodes,
+# then 32 parallel readers
+./target/release/bulletin-stress-test \
+  --ws-url "ws://collator-1:9944,ws://collator-2:9944" \
+  --hop-submitters 8 \
+  hop read-throughput --items 1024 --payload-size 1048576 --writers 8 --concurrency 32
+```
+
+The scenario has three phases:
+
+1. **Fill**: `--writers` parallel writers submit `--items` payloads of `--payload-size` bytes (default 1 MiB), divided equally between the writers. Writer `i` submits to node `i % nodes` and starts with submitter account `i % hop-submitters`; it changes to the next account on a rate limit or an exceeded byte quota. The default writer count is the larger of the node count and `--hop-submitters`. Without `--hop-submitters`, the scenario uses one account per `--writers` writer. Accounts that have an authorization at the best block do not get a new one, so a repeat run does not send an authorize transaction. Every payload is new random data from the operating system, so it is not compressible and does not repeat between runs or loop iterations. The result reports this phase as write throughput (`throughput_tps`, `throughput_bytes_per_sec`) and inclusion latency (the `hop_submit` request time).
+2. **Claim**: `--concurrency` readers claim every entry once. Each reader opens one connection per node before the measurement starts. A separate thread pool checks every payload against its content hash, so the check does not delay the readers. The result reports this phase as read throughput (`reads_per_sec`, `read_bytes_per_sec`) and retrieval latency.
+3. **Ack**: the readers ack every entry to release the pool bytes. The read throughput does not include this phase.
+
+The result also reports the stress tool's CPU use per phase (`write_client_cpu_utilization`, `read_client_cpu_utilization`, as a fraction of the available cores). At 0.8 or more the tool prints a warning: the throughput is then a limit of the stress tool and not of the node. Give the tool more cores or run more instances in that case.
+
+Limits to check before a large run:
+- A HOP payload can be at most 2 MiB (`MAX_DATA_SIZE` in the node's HOP code). HOP sends payloads as hex inside JSON-RPC, so the node's `--rpc-max-request-size` and `--rpc-max-response-size` (default 15 MB) must be at least twice the payload size.
+- Each node needs `items x payload-size / nodes` bytes below `--hop-max-pool-size`. If a pool is full, the fill phase for that node ends and the claim phase reads the entries that exist.
+- Each account can store `--hop-max-user-size` bytes per node, so `--hop-submitters` must be at least `items x payload-size / nodes / hop-max-user-size`.
+- The claim phase must finish before `--hop-retention-secs` expires the entries.
+
+For a longer run, add `--duration <seconds>`. The cycle of fill, claim and ack then repeats until the time is over; `--items` is the size of one cycle. The ack phase of each cycle releases the pool bytes and the account quotas, so the run length does not depend on the pool size. The result contains all cycles: write throughput is all bytes over the sum of the fill phases, read throughput is all bytes over the sum of the claim phases.
+
+```bash
+# 256 MiB per cycle, repeat for 10 minutes
+./target/release/bulletin-stress-test --ws-url "ws://collator-1:9944,ws://collator-2:9944" \
+  hop read-throughput --items 256 --payload-size 1048576 --writers 8 --concurrency 32 --duration 600
+```
+
+On a node with rate limits, each account can submit a burst (`--hop-submit-burst`, `--hop-bandwidth-burst-mib`) and then only the sustained rate. A long run with few accounts then measures the rate limiter; use more accounts (`--hop-submitters`) or a node with `--hop-disable-rate-limit`.
+
+`hop all` and `full` do not include this scenario.
+
+#### `bitswap bulk-read` and `bitswap rpc-read`
+
+Both read data that exists on the chain (for example the items of an earlier `throughput` run). They find the items in the `TransactionStorage::Transactions` storage, limited by `--read-size` bytes and the `--min-size` / `--max-size` filter, and `--read-concurrency` readers repeat them.
+
+- `bulk-read` uses the p2p Bitswap protocol. Each reader is a separate p2p client.
+- `rpc-read` calls the `bitswap_v1_get` RPC. Each reader is one WebSocket connection, distributed over the `--ws-url` list. It checks every reply against the content hash.
+
+```bash
+# 15 minutes of p2p reads of the 512 KB items, 16 readers
+./target/release/bulletin-stress-test --ws-url ws://collator-1:9944 \
+  bitswap bulk-read --duration 900 --read-concurrency 16 --min-size 524288 --max-size 524288
+
+# the same over RPC
+./target/release/bulletin-stress-test --ws-url ws://collator-1:9944 \
+  bitswap rpc-read --duration 900 --read-concurrency 16 --min-size 524288 --max-size 524288
+```
+
+Without `--duration` the run ends after `--read-size` bytes.
+
+`--batch-size` sets the number of CIDs per request:
+
+- `bulk-read`: CIDs per p2p wantlist, 1 to 16.
+- `rpc-read`: 1 uses `bitswap_v1_get` (one CID per call). 2 to 64 uses the `bitswap_unstable_stream` subscription: one request with that number of distinct CIDs, and the node sends each item as it resolves. The latency of an item is the time from the request to its event. The `variant` label is then `bitswap-rpc-read-b<batch size>`.
+
 #### `full`
 
 Runs all test suites sequentially (throughput + bitswap).
@@ -219,6 +282,26 @@ For parachains or multi-validator networks, submit to multiple RPC endpoints to 
 
 The first URL is used for control operations (authorization, block monitoring); all URLs are used for transaction submission. Submitters are distributed round-robin across URLs.
 
+### Several Instances On Different Hosts
+
+One host can be the limit of a test. To use several hosts, start the same command on each host with the same `--run-id` and a different `--instance-id`:
+
+```bash
+# host A
+./target/release/bulletin-stress-test --run-id 2026-12-15-a --instance-id host-a \
+  --ws-url "ws://collator-1:9944,ws://collator-2:9944" --prometheus-port 9615 \
+  hop read-throughput --items 1024 --writers 8 --concurrency 32
+
+# host B: the same command with --instance-id host-b
+```
+
+- `--run-id` becomes the `run_id` label of every metric and a field of every result. Counters and histogram buckets of all instances add up per run, for example `sum by (run_id) (rate(bulletin_stress_read_bytes_total[1m]))`.
+- `--instance-id` becomes the `instance_id` label and result field, and a part of every derived account seed (block-capacity, `bitswap b2`, HOP submitters), so instances do not use the same accounts.
+- The block-capacity monitor counts only the transactions of its own instance.
+- Do not add or average the `bulletin_stress_result_*` gauges of several instances; they are per-instance values. Use the counters.
+- The tool does not start or synchronize the instances. Start them at about the same time.
+- Instances with the same `--authorizer-seed` that send authorize transactions at the same moment can collide on the authorizer nonce. HOP accounts that have an authorization are not authorized again, so a second start avoids the collision; for the other scenarios, start the instances a few seconds apart or use different authorizer accounts.
+
 ## Prometheus Metrics
 
 With `--prometheus-port <PORT>` the tool serves a Prometheus exposition endpoint on
@@ -239,7 +322,9 @@ Kubernetes Deployment) whose live counters can be graphed next to node-side metr
 All metrics are prefixed `bulletin_stress_` and carry a `variant` label: the payload-size label
 for block-capacity variants (`1KB` ... `2MB`, `mixed`), or a scenario slug otherwise
 (`sequential-upload`, `renew`, `hop-submit-100KB`, `hop-full-cycle`, `hop-group`,
-`hop-pool-fill`, `hop-mixed`, `bitswap-b2-c<concurrency>`, `bitswap-bulk-read`).
+`hop-pool-fill`, `hop-mixed`, `hop-read-w<writers>-c<readers>`, `bitswap-b2-c<concurrency>`,
+`bitswap-bulk-read`). With `--run-id` and `--instance-id`, every metric also has the labels
+`run_id` and `instance_id`.
 
 The write path uses two separate counts. `tx_offered_*`, `tx_accepted_*`, `tx_abandoned_*` and
 `tx_confirmed_*` count **unique transactions** and increment once per extrinsic.
@@ -275,9 +360,12 @@ Live metrics (updated at event time while a run is in flight):
 | `bulletin_stress_blocks_observed_total` | counter | `variant` | Finalized blocks observed by the block monitor (including empty ones) |
 | `bulletin_stress_block_txs` | histogram | `variant` | Store transactions per observed block (block-fullness distribution; buckets up to the 512-tx cap) |
 | `bulletin_stress_block_bytes` | histogram | `variant` | Uncompressed payload bytes per observed block (buckets 64 KB to 12 MB, narrow between 8 MB and 9 MB). Substrate has no block-size-in-bytes metric, so this is the only per-block size distribution |
-| `bulletin_stress_latency_seconds` | histogram | `variant`, `kind` | End-to-end latency (`inclusion`, `finalization`, `retrieval`) |
-| `bulletin_stress_reads_total` | counter | `variant`, `outcome` | Bitswap read attempts (`success` / `failure`) |
-| `bulletin_stress_read_bytes_total` | counter | `variant` | Bytes downloaded via Bitswap |
+| `bulletin_stress_latency_seconds` | histogram | `variant`, `kind` | End-to-end latency (`inclusion`, `finalization`, `retrieval`); buckets from 1 ms to 120 s |
+| `bulletin_stress_reads_total` | counter | `variant`, `outcome` | Read attempts, Bitswap fetch or HOP claim (`success` / `failure`) |
+| `bulletin_stress_read_bytes_total` | counter | `variant` | Payload bytes downloaded by successful reads |
+| `bulletin_stress_hop_submits_total` | counter | `variant`, `outcome` | `hop_submit` RPC calls, one per call (`accepted`, `pool_full`, `quota_exceeded`, `rate_limited`, `connection_dead`, `other`); `hop read-throughput` only |
+| `bulletin_stress_hop_submit_bytes_total` | counter | `variant` | Payload bytes of accepted `hop_submit` calls; `hop read-throughput` only |
+| `bulletin_stress_hop_acks_total` | counter | `variant`, `outcome` | `hop_ack` RPC calls (`success` / `failure`); `hop read-throughput` only |
 
 Run lifecycle:
 
@@ -286,7 +374,7 @@ Run lifecycle:
 | `bulletin_stress_runs_total` | counter | `outcome` | Finished runs (`ok` / `failed` / `cancelled`); one run per invocation or loop iteration |
 | `bulletin_stress_run_in_progress` | gauge | — | 1 while a run is executing |
 | `bulletin_stress_run_start_timestamp_seconds` | gauge | — | Unix timestamp of the most recent run start |
-| `bulletin_stress_variant_active` | gauge | `variant` | 1 while the labeled block-capacity variant is running |
+| `bulletin_stress_variant_active` | gauge | `variant` | 1 while the labeled block-capacity or `hop-read-w<writers>-c<readers>` variant is running |
 
 End-of-variant summaries (mirrors of the JSON report, set once per completed variant):
 
@@ -299,6 +387,7 @@ End-of-variant summaries (mirrors of the JSON report, set once per completed var
 | `bulletin_stress_result_latency_seconds` | gauge | `variant`, `kind`, `quantile` (`p50`, `p90`, `p99`, `min`, `max`, `mean`) |
 | `bulletin_stress_result_reads_per_sec` | gauge | `variant` |
 | `bulletin_stress_result_read_bytes_per_sec` | gauge | `variant` |
+| `bulletin_stress_result_client_cpu_utilization` | gauge | `variant`, `phase` (`write`, `read`); fraction of the stress tool's CPU cores in use, `hop read-throughput` only |
 
 Notes:
 - Live write-path counters are currently wired into the block-capacity pipeline (the
@@ -307,6 +396,23 @@ Notes:
   histogram and read counters).
 - In loop mode, `--output-file` is rewritten each run with that run's results; counters and
   histograms accumulate monotonically across runs, so `rate()` / `increase()` work as usual.
+
+Dashboard queries for `hop read-throughput` (the `variant` label is `hop-read-w<writers>-c<readers>`, so
+one panel can compare writer and reader counts):
+
+| Panel | Query |
+|-------|-------|
+| Live read rate (bytes/s) | `sum by (variant) (rate(bulletin_stress_read_bytes_total{variant=~"hop-read-.*"}[1m]))` |
+| Live claims per second, by outcome | `sum by (variant, outcome) (rate(bulletin_stress_reads_total{variant=~"hop-read-.*"}[1m]))` |
+| Claim latency p99 | `histogram_quantile(0.99, sum by (le, variant) (rate(bulletin_stress_latency_seconds_bucket{variant=~"hop-read-.*",kind="retrieval"}[1m])))` |
+| Live write rate (bytes/s) | `sum by (variant) (rate(bulletin_stress_hop_submit_bytes_total[1m]))` |
+| Fill rejections, by cause | `sum by (variant, outcome) (rate(bulletin_stress_hop_submits_total{outcome!="accepted"}[1m]))` |
+| Submit latency p99 | `histogram_quantile(0.99, sum by (le, variant) (rate(bulletin_stress_latency_seconds_bucket{variant=~"hop-read-.*",kind="inclusion"}[1m])))` |
+| Ack failures | `sum by (variant) (increase(bulletin_stress_hop_acks_total{outcome="failure"}[5m]))` |
+| Last run: read rate (bytes/s) | `bulletin_stress_result_read_bytes_per_sec{variant=~"hop-read-.*"}` |
+| Last run: write rate (bytes/s) | `bulletin_stress_result_throughput_bytes_per_sec{variant=~"hop-read-.*"}` |
+| Last run: stress tool CPU use per phase (0 to 1) | `bulletin_stress_result_client_cpu_utilization{variant=~"hop-read-.*"}` |
+| Run timeline | `bulletin_stress_variant_active{variant=~"hop-read-.*"}` |
 
 ## Zombienet Integration Tests
 

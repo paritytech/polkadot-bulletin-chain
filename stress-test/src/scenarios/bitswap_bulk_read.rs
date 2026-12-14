@@ -104,13 +104,13 @@ fn decode_one_transaction_info(
 
 /// A discovered CID with its raw TransactionInfo fields for debugging.
 #[derive(Clone)]
-struct DiscoveredItem {
-	cid: cid::Cid,
-	size: u32,
+pub(super) struct DiscoveredItem {
+	pub(super) cid: cid::Cid,
+	pub(super) size: u32,
 	// Raw fields for diagnostics:
 	chunk_root: [u8; 32],
-	content_hash: [u8; 32],
-	hashing_variant: u8,
+	pub(super) content_hash: [u8; 32],
+	pub(super) hashing_variant: u8,
 	cid_codec: u64,
 	block_chunks: u32,
 	/// Block number where this item was stored.
@@ -142,7 +142,7 @@ impl std::fmt::Display for DiscoveredItem {
 
 /// Discover CIDs from on-chain `TransactionStorage::Transactions`,
 /// filtering by size range. Stops once `target_bytes` of matching data found.
-async fn discover_cids(
+pub(super) async fn discover_cids(
 	client: &OnlineClient<BulletinConfig>,
 	target_bytes: u64,
 	min_size: u32,
@@ -233,6 +233,8 @@ async fn discover_cids(
 /// Prometheus `variant` label for this scenario.
 const VARIANT: &str = "bitswap-bulk-read";
 
+const PROGRESS_LOG_INTERVAL: Duration = Duration::from_secs(1);
+
 /// Run bulk Bitswap read: discover CIDs from chain, then download with
 /// specified concurrency.
 #[allow(clippy::too_many_arguments)]
@@ -244,6 +246,7 @@ pub async fn run_bulk_read(
 	min_size: u32,
 	max_size: u32,
 	batch_size: usize,
+	duration: Option<Duration>,
 	_ws_url: &str,
 ) -> Result<ScenarioResult> {
 	let items = discover_cids(client, target_bytes, min_size, max_size).await?;
@@ -290,6 +293,7 @@ pub async fn run_bulk_read(
 	let target = target_bytes;
 
 	let wall_start = Instant::now();
+	let deadline = duration.map(|duration| wall_start + duration);
 
 	// Async progress logger — receives (item, data_len, elapsed) and
 	// logs without blocking the download tasks.
@@ -304,9 +308,14 @@ pub async fn run_bulk_read(
 	)>();
 	let log_target = target;
 	tokio::spawn(async move {
+		let mut next_log_time = Instant::now();
 		while let Some((idx, item, batch_bytes, num_blocks, elapsed, downloaded, ok_count)) =
 			log_rx.recv().await
 		{
+			if Instant::now() < next_log_time {
+				continue;
+			}
+			next_log_time = Instant::now() + PROGRESS_LOG_INTERVAL;
 			let wall_secs = wall_start.elapsed().as_secs_f64().max(0.001);
 			let speed_mb = downloaded as f64 / wall_secs / 1048576.0;
 			let pct = (downloaded as f64 / log_target as f64 * 100.0).min(100.0);
@@ -341,14 +350,11 @@ pub async fn run_bulk_read(
 				if abort.load(Ordering::Relaxed) {
 					break;
 				}
-				// Stop once global target is reached.
-				if bytes_downloaded.load(Ordering::Relaxed) >= target {
-					break;
-				}
-
-				// Check how much is left to download.
-				let downloaded_so_far = bytes_downloaded.load(Ordering::Relaxed);
-				if downloaded_so_far >= target {
+				let is_complete = match deadline {
+					Some(deadline) => Instant::now() >= deadline,
+					None => bytes_downloaded.load(Ordering::Relaxed) >= target,
+				};
+				if is_complete {
 					break;
 				}
 

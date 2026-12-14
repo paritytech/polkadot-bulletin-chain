@@ -145,6 +145,30 @@ pub struct ScenarioResult {
 	pub read_bytes_per_sec: Option<f64>,
 	#[serde(default, skip_serializing_if = "Option::is_none")]
 	pub data_verified: Option<bool>,
+
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub run_start_unix_secs: Option<u64>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub result_unix_secs: Option<u64>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub run_id: Option<String>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub instance_id: Option<String>,
+
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub write_client_cpu_utilization: Option<f64>,
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub read_client_cpu_utilization: Option<f64>,
+}
+
+fn print_client_cpu(utilization: Option<f64>) {
+	let Some(utilization) = utilization else { return };
+	let note = if utilization >= crate::client_cpu::SATURATION_THRESHOLD {
+		"  (the stress tool limits this result)"
+	} else {
+		""
+	};
+	println!(" Client CPU          | {:.0}% of available cores{note}", utilization * 100.0);
 }
 
 fn is_zero_u64(v: &u64) -> bool {
@@ -165,6 +189,10 @@ impl ScenarioResult {
 		println!(" Duration            | {:.1}s", self.duration.as_secs_f64());
 
 		// Write stats
+		if self.total_submitted > 0 && self.total_reads.is_some() {
+			println!("{}", "-".repeat(72));
+			println!(" WRITE STATS");
+		}
 		if self.total_submitted > 0 {
 			println!(
 				" Submitted / OK / Err| {} / {} / {}",
@@ -178,6 +206,7 @@ impl ScenarioResult {
 				format_bytes(self.throughput_bytes_per_sec as usize)
 			);
 		}
+		print_client_cpu(self.write_client_cpu_utilization);
 		if self.avg_tx_per_block > 0.0 {
 			println!(" Avg tx/block        | {:.1}", self.avg_tx_per_block);
 			println!(" Peak tx/block       | {}", self.peak_tx_per_block);
@@ -207,6 +236,7 @@ impl ScenarioResult {
 			if let Some(bps) = self.read_bytes_per_sec {
 				println!(" Read bandwidth      | {}/s", format_bytes(bps as usize));
 			}
+			print_client_cpu(self.read_client_cpu_utilization);
 			if let Some(verified) = self.data_verified {
 				println!(" Data verified       | {verified}");
 			}

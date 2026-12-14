@@ -29,7 +29,7 @@ impl NonceTracker {
 		client: &OnlineClient<BulletinConfig>,
 		account_id: &subxt::utils::AccountId32,
 	) -> Result<()> {
-		let nonce = client.tx().account_nonce(account_id).await?;
+		let nonce = crate::client::best_block_account_nonce(client, account_id).await?;
 		self.nonces.lock().unwrap().insert(account_id.0, nonce);
 		Ok(())
 	}
@@ -57,7 +57,7 @@ impl NonceTracker {
 		client: &OnlineClient<BulletinConfig>,
 		account_id: &subxt::utils::AccountId32,
 	) -> Result<()> {
-		let nonce = client.tx().account_nonce(account_id).await?;
+		let nonce = crate::client::best_block_account_nonce(client, account_id).await?;
 		self.nonces.lock().unwrap().insert(account_id.0, nonce);
 		Ok(())
 	}

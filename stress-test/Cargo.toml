@@ -57,6 +57,8 @@ anyhow = "1"
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["env-filter"] }
 hex = { workspace = true }
+const-hex = "1.17"
+libc = "0.2"
 rand = "0.8"
 
 [build-dependencies]
