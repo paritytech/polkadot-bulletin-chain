@@ -233,6 +233,11 @@ Without `--duration` the run ends after `--read-size` bytes.
 - `bulk-read`: CIDs per p2p wantlist, 1 to 16.
 - `rpc-read`: 1 uses `bitswap_v1_get` (one CID per call). 2 to 64 uses the `bitswap_unstable_stream` subscription: one request with that number of distinct CIDs, and the node sends each item as it resolves. The latency of an item is the time from the request to its event. The `variant` label is then `bitswap-rpc-read-b<batch size>`.
 
+`--item-selection` sets which items are read:
+
+- `storage-order` (default): the first `--read-size` bytes in storage order, read in that order. The readers of one instance share the list, so each item is read once per pass. Instances with the same options read the same items at the same time, so one instance's reads put the items in the node's cache for the others.
+- `random`: the tool scans all matching items, takes a random sample of `--read-size` bytes and reads it in random order. Each instance draws its own sample. Use it to read data that is not in the node's cache, with a `--read-size` larger than the node's memory.
+
 #### `full`
 
 Runs all test suites sequentially (throughput + bitswap).

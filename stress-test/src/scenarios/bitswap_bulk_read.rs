@@ -5,6 +5,7 @@
 //! then download them as fast as possible with configurable concurrency.
 
 use anyhow::{anyhow, Result};
+use rand::{rngs::StdRng, seq::SliceRandom, Rng, SeedableRng};
 use std::{
 	sync::{
 		atomic::{AtomicBool, AtomicU64, Ordering},
@@ -140,13 +141,44 @@ impl std::fmt::Display for DiscoveredItem {
 	}
 }
 
-/// Discover CIDs from on-chain `TransactionStorage::Transactions`,
-/// filtering by size range. Stops once `target_bytes` of matching data found.
+/// Which stored items a read scenario reads, and in which order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, clap::ValueEnum)]
+pub enum ItemSelection {
+	/// The first items in storage order, read in that order. Instances with the same options
+	/// read the same items at the same time.
+	StorageOrder,
+	/// A random sample of all matching items, read in random order. Each instance draws its
+	/// own sample.
+	Random,
+}
+
+fn random_sample<R: Rng>(
+	mut items: Vec<DiscoveredItem>,
+	target_bytes: u64,
+	generator: &mut R,
+) -> Vec<DiscoveredItem> {
+	items.shuffle(generator);
+	let mut selected_bytes = 0u64;
+	let selected_count = items
+		.iter()
+		.take_while(|item| {
+			let is_below_target = selected_bytes < target_bytes;
+			selected_bytes += u64::from(item.size);
+			is_below_target
+		})
+		.count();
+	items.truncate(selected_count);
+	items
+}
+
+/// Discover CIDs from on-chain `TransactionStorage::Transactions`, filtering by size range,
+/// and select `target_bytes` of them as `selection` says.
 pub(super) async fn discover_cids(
 	client: &OnlineClient<BulletinConfig>,
 	target_bytes: u64,
 	min_size: u32,
 	max_size: u32,
+	selection: ItemSelection,
 ) -> Result<Vec<DiscoveredItem>> {
 	let fin_ref = client.backend().latest_finalized_block_ref().await?;
 	let header = client
@@ -210,7 +242,7 @@ pub(super) async fn discover_cids(
 			);
 		}
 
-		if total_bytes >= target_bytes {
+		if selection == ItemSelection::StorageOrder && total_bytes >= target_bytes {
 			break;
 		}
 	}
@@ -221,10 +253,17 @@ pub(super) async fn discover_cids(
 		);
 	}
 
+	let matching_count = items.len();
+	let items = match selection {
+		ItemSelection::StorageOrder => items,
+		ItemSelection::Random => random_sample(items, target_bytes, &mut StdRng::from_entropy()),
+	};
+	let selected_bytes: u64 = items.iter().map(|item| u64::from(item.size)).sum();
 	tracing::info!(
-		"Discovery: {} CIDs, {} MB ({blocks_scanned} blocks, {skipped} skipped by size)",
+		"Discovery: {} CIDs, {} MB ({blocks_scanned} blocks, {skipped} skipped by size, \
+		 {matching_count} matching, selection {selection:?})",
 		items.len(),
-		total_bytes / (1024 * 1024),
+		selected_bytes / (1024 * 1024),
 	);
 
 	Ok(items)
@@ -247,9 +286,10 @@ pub async fn run_bulk_read(
 	max_size: u32,
 	batch_size: usize,
 	duration: Option<Duration>,
+	selection: ItemSelection,
 	_ws_url: &str,
 ) -> Result<ScenarioResult> {
-	let items = discover_cids(client, target_bytes, min_size, max_size).await?;
+	let items = discover_cids(client, target_bytes, min_size, max_size, selection).await?;
 	let available_items = items.len();
 	let available_bytes: u64 = items.iter().map(|i| i.size as u64).sum();
 
@@ -545,6 +585,101 @@ mod tests {
 		assert_eq!(items[2].content_hash, [0x33; 32]);
 		assert_eq!(items[2].cid_codec, 0x55);
 		assert_eq!(items[2].block_chunks, 5);
+	}
+
+	fn test_item(index: u32, size: u32) -> DiscoveredItem {
+		let mut content_hash = [0u8; 32];
+		content_hash[..4].copy_from_slice(&index.to_le_bytes());
+		let multihash = cid::multihash::Multihash::<64>::wrap(0xb220, &content_hash)
+			.expect("invalid test multihash");
+		DiscoveredItem {
+			cid: cid::Cid::new_v1(0x55, multihash),
+			size,
+			chunk_root: [0; 32],
+			content_hash,
+			hashing_variant: 0,
+			cid_codec: 0x55,
+			block_chunks: 1,
+			block_number: u64::from(index),
+		}
+	}
+
+	fn test_items(count: u32, size: u32) -> Vec<DiscoveredItem> {
+		(0..count).map(|index| test_item(index, size)).collect()
+	}
+
+	fn item_indices(items: &[DiscoveredItem]) -> Vec<u64> {
+		items.iter().map(|item| item.block_number).collect()
+	}
+
+	const MIB: u32 = 1024 * 1024;
+
+	#[test]
+	fn random_sample_size() {
+		let target_bytes = 100 * u64::from(MIB) + 1;
+		let sample =
+			random_sample(test_items(1000, MIB), target_bytes, &mut StdRng::seed_from_u64(1));
+		let sample_bytes: u64 = sample.iter().map(|item| u64::from(item.size)).sum();
+		assert!(sample_bytes >= target_bytes, "the sample must hold the requested --read-size");
+		assert!(
+			sample_bytes - u64::from(MIB) < target_bytes,
+			"the sample must stop at the first item that reaches --read-size"
+		);
+	}
+
+	#[test]
+	fn random_sample_spread() {
+		let sample = random_sample(
+			test_items(1000, MIB),
+			100 * u64::from(MIB),
+			&mut StdRng::seed_from_u64(1),
+		);
+		let indices = item_indices(&sample);
+		assert_ne!(
+			indices,
+			(0..100).collect::<Vec<u64>>(),
+			"a random sample must not be the storage-order prefix that the cache already holds"
+		);
+		assert!(
+			indices.iter().any(|&index| index >= 500),
+			"a random sample must reach items from the whole stored range"
+		);
+	}
+
+	#[test]
+	fn random_sample_independence() {
+		let first = random_sample(
+			test_items(1000, MIB),
+			100 * u64::from(MIB),
+			&mut StdRng::seed_from_u64(1),
+		);
+		let second = random_sample(
+			test_items(1000, MIB),
+			100 * u64::from(MIB),
+			&mut StdRng::seed_from_u64(2),
+		);
+		assert_ne!(
+			item_indices(&first)[..10],
+			item_indices(&second)[..10],
+			"two instances must not read the same items in the same order, or one warms the cache for the other"
+		);
+	}
+
+	#[test]
+	fn random_sample_whole_set() {
+		let sample = random_sample(test_items(200, MIB), u64::MAX, &mut StdRng::seed_from_u64(1));
+		let mut indices = item_indices(&sample);
+		assert_ne!(
+			indices,
+			(0..200).collect::<Vec<u64>>(),
+			"the whole set must still be read in random order"
+		);
+		indices.sort_unstable();
+		assert_eq!(
+			indices,
+			(0..200).collect::<Vec<u64>>(),
+			"a --read-size above the stored data must keep every item once"
+		);
 	}
 
 	#[test]

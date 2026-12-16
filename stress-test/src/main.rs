@@ -19,7 +19,8 @@ use bulletin_stress_test::{
 	client,
 	identity::{self, run_identity},
 	metrics::{self, metrics, RunOutcome},
-	report, scenarios,
+	report,
+	scenarios::{self, bitswap_bulk_read::ItemSelection},
 };
 
 #[derive(Parser)]
@@ -187,6 +188,10 @@ enum Commands {
 		/// distinct CIDs per request.
 		#[arg(long, default_value = "1")]
 		batch_size: usize,
+
+		/// Which stored items to read, `--read-size` bytes of them (bulk-read and rpc-read).
+		#[arg(long, value_enum, default_value_t = ItemSelection::StorageOrder)]
+		item_selection: ItemSelection,
 	},
 	/// Renew stress test — upload data then spam renew calls
 	Renew {
@@ -462,6 +467,7 @@ async fn run_once(cli: &Cli, ws_urls: &[String], cancel: &Arc<AtomicBool>) -> Re
 			max_size,
 			batch_size,
 			duration,
+			item_selection,
 		} => {
 			if let Err(e) = run_bitswap(
 				&client,
@@ -476,6 +482,7 @@ async fn run_once(cli: &Cli, ws_urls: &[String], cancel: &Arc<AtomicBool>) -> Re
 				max_size,
 				batch_size,
 				duration.map(Duration::from_secs),
+				item_selection,
 				&ws_url_refs,
 				&mut all_results,
 				&flush,
@@ -585,6 +592,7 @@ async fn run_once(cli: &Cli, ws_urls: &[String], cancel: &Arc<AtomicBool>) -> Re
 					16 * 1024 * 1024,
 					1,
 					None,
+					ItemSelection::StorageOrder,
 					&ws_url_refs,
 					&mut all_results,
 					&flush,
@@ -735,6 +743,7 @@ async fn run_bitswap(
 	max_size: u32,
 	batch_size: usize,
 	duration: Option<Duration>,
+	item_selection: ItemSelection,
 	ws_urls: &[&str],
 	results: &mut Vec<report::ScenarioResult>,
 	on_result: &dyn Fn(&mut Vec<report::ScenarioResult>),
@@ -750,6 +759,7 @@ async fn run_bitswap(
 			min_size,
 			max_size,
 			duration,
+			item_selection,
 		)
 		.await?;
 		results.push(result);
@@ -792,6 +802,7 @@ async fn run_bitswap(
 				max_size,
 				batch_size.clamp(1, 16),
 				duration,
+				item_selection,
 				control_url,
 			)
 			.await?;
