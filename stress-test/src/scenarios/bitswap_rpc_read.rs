@@ -18,7 +18,7 @@ use std::{
 };
 use subxt::OnlineClient;
 
-use super::bitswap_bulk_read::{discover_cids, DiscoveredItem};
+use super::bitswap_bulk_read::{discover_cids, DiscoveredItem, ItemSelection};
 use crate::{
 	client::{self, BulletinConfig},
 	client_cpu::{phase_utilization, ClientCpuMeter},
@@ -230,8 +230,9 @@ pub async fn run_rpc_read(
 	min_size: u32,
 	max_size: u32,
 	duration: Option<Duration>,
+	selection: ItemSelection,
 ) -> Result<ScenarioResult> {
-	let items = Arc::new(discover_cids(client, target_bytes, min_size, max_size).await?);
+	let items = Arc::new(discover_cids(client, target_bytes, min_size, max_size, selection).await?);
 	let item_count = items.len();
 	let concurrency = concurrency.max(1);
 	let batch_size = batch_size.clamp(1, MAX_CIDS_PER_REQUEST).min(item_count);
