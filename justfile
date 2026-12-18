@@ -59,10 +59,6 @@ chain-spec runtime="westend":
 # Tests
 # ---------------------------------------------------------------------------
 
-# Pallet unit tests.
-test-pallets:
-    cargo test --release -p pallet-bulletin-transaction-storage
-
 # Zombienet auto-renew suite. runtime ∈ westend | paseo.
 # group selects the test slice (groups are named after the collator's chain-mode setting):
 #   all      — every test (skips long-running soak); default

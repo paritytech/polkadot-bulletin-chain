@@ -46,10 +46,9 @@ just binaries-try-runtime           # try-runtime CLI
 just binaries-zombienet             # zombie-cli (release-only)
 just binaries-all                   # cold-cache convenience: every group
 
-just chain-spec westend             # build runtime + emit zombienet/bulletin-westend-spec.json
+just chain-spec westend             # build runtime from polkadot-sdk + emit zombienet/bulletin-westend-spec.json
 just chain-spec paseo               # same for paseo
 
-just test-pallets                   # pallet unit tests
 just test-zombienet-auto-renew      # auto-renew e2e suite (matrix: westend|paseo)
 just test-zombienet-sync            # sync e2e suite
 just bench <args>                   # frame-omni-bencher with extra args

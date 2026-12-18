@@ -2,6 +2,8 @@
 
 > **Tip:** Use `/release <network>` for guided release assistance.
 
+> **Note:** The `westend` runtime is in polkadot-sdk (`cumulus/parachains/runtimes/bulletin/bulletin-westend`). This repository does not create `-westend` releases.
+
 ---
 
 ## E2E Release Process

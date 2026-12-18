@@ -89,7 +89,7 @@ The chain spec at `zombienet/bulletin-westend-spec.json` (Para ID 1010, westend-
 just chain-spec westend
 ```
 
-This builds the `bulletin-westend-runtime` and embeds the fresh WASM into the spec via `chain-spec-builder`.
+This builds the `bulletin-westend-runtime` from polkadot-sdk, at the ref in `scripts/runtimes-matrix.json`, and embeds the WASM into the spec via `chain-spec-builder`.
 
 ### zombienet-sdk
 

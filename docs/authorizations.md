@@ -83,7 +83,7 @@ Implemented by the [`AllowanceBasedPriority`][ext] transaction extension via a r
 
 In-budget `store` txs sort strictly above over-budget ones. Pool nonce / arrival ordering breaks ties.
 
-[ext]: ../pallets/transaction-storage/src/extension.rs
+[ext]: https://github.com/paritytech/polkadot-sdk/blob/master/substrate/frame/bulletin/transaction-storage/src/extension.rs
 
 ## Hard limit on renewed storage
 

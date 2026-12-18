@@ -19,7 +19,14 @@ if [ -f "$SPEC_PATH" ] && [ "${FORCE_REBUILD_SPEC:-0}" != "1" ]; then
     exit 0
 fi
 
-cargo build --release -p bulletin-westend-runtime
+if [ -z "${WASM_PATH:-}" ]; then
+    WASM_PATH="$(cd "$ROOT_DIR/examples" && just build-external-runtime bulletin-westend)"
+fi
+
+if [ ! -f "$WASM_PATH" ]; then
+    echo "❌ WASM not found at: $WASM_PATH"
+    exit 1
+fi
 
 # Requires chain-spec-builder from polkadot-sdk on PATH (run `just binaries-chain-spec-builder`).
 cd "$ROOT_DIR"
@@ -30,7 +37,7 @@ chain-spec-builder create \
         -i bulletin-westend \
         -n Bulletin \
         -t local \
-        -r ./target/release/wbuild/bulletin-westend-runtime/bulletin_westend_runtime.compact.compressed.wasm \
+        -r "$WASM_PATH" \
         named-preset local_testnet
 
 mkdir -p ./zombienet

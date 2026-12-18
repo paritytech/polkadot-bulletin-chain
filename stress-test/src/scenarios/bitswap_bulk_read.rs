@@ -23,8 +23,8 @@ use crate::{
 
 /// Decode a block's `BoundedVec<TransactionInfo>` storage value into discovered
 /// items. The layout mirrors the pallet's `TransactionInfo`
-/// (`pallets/transaction-storage/src/types.rs`); fields are decoded in
-/// declaration order so the cursor self-aligns regardless of field widths. On a
+/// (`substrate/frame/bulletin/transaction-storage/src/types.rs` in polkadot-sdk); fields are
+/// decoded in declaration order so the cursor self-aligns regardless of field widths. On a
 /// decode failure we log and stop rather than fabricate CIDs.
 fn decode_transaction_infos(mut data: &[u8], block_number: u64) -> Vec<DiscoveredItem> {
 	use subxt::ext::codec::{Compact, Decode};

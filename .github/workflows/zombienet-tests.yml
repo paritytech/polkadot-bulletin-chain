@@ -62,6 +62,12 @@ jobs:
             zombienet/bulletin-paseo-spec.json
           key: bulletin-specs-${{ runner.os }}-${{ github.sha }}
 
+      - name: Build external runtime (bulletin-westend)
+        if: steps.cache-specs.outputs.cache-hit != 'true'
+        uses: ./.github/actions/build-external-runtime
+        with:
+          name: bulletin-westend
+
       - name: Generate chain specs
         if: steps.cache-specs.outputs.cache-hit != 'true'
         run: |

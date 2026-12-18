@@ -35,7 +35,7 @@ Polkadot Bulletin Chain is a specialized blockchain providing distributed data s
 
 ```bash
 # Build production runtime (with optimizations, strips logs)
-cargo build --profile production -p bulletin-westend-runtime --features on-chain-release-build
+cargo build --profile production -p bulletin-paseo-runtime --features on-chain-release-build
 
 # Build with runtime benchmarks enabled
 cargo build --release --features runtime-benchmarks
@@ -47,11 +47,8 @@ cargo build --release --features runtime-benchmarks
 # Run all tests
 cargo test
 
-# Run pallet tests
-cargo test -p pallet-transaction-storage
-
 # Run runtime tests
-cargo test -p bulletin-westend-runtime
+cargo test -p bulletin-paseo-runtime
 ```
 
 For formatting, linting, and clippy checks, run `/format`.
@@ -63,10 +60,7 @@ For formatting, linting, and clippy checks, run `/format`.
 ```
 polkadot-bulletin-chain/
 ├── runtimes/
-│   └── bulletin-westend/     # Parachain runtime (used for Westend, Paseo, and other deployments)
-├── pallets/
-│   ├── common/               # Shared pallet utilities
-│   └── transaction-storage/  # Core storage pallet
+│   └── bulletin-paseo/       # Parachain runtime (Paseo)
 ├── examples/                 # JavaScript integration examples
 ├── scripts/                  # Build and deployment scripts
 └── zombienet/                # Network testing configurations
@@ -74,7 +68,7 @@ polkadot-bulletin-chain/
 
 ### Key Components
 
-**Runtime**: A single WASM parachain runtime (`runtimes/bulletin-westend/`) used across all deployments (Westend, Paseo, etc.). Run with `polkadot-omni-node`.
+**Runtime**: The Paseo parachain runtime (`runtimes/bulletin-paseo/`). The Westend runtime and the pallets are in polkadot-sdk (`cumulus/parachains/runtimes/bulletin/bulletin-westend`, `substrate/frame/bulletin`); this repository uses the pallets from crates.io. Run with `polkadot-omni-node`.
 
 **Core Pallets**:
 - `pallet-transaction-storage` - Stores data, manages retention, provides storage proofs

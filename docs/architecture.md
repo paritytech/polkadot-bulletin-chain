@@ -7,14 +7,7 @@ Repository layout, pallets, and runtimes.
 ```
 polkadot-bulletin-chain/
 ├── runtimes/
-│   ├── bulletin-westend/              # Parachain runtime (Westend testnet)
-│   │   └── integration-tests/         # XCM emulator integration tests
 │   └── bulletin-paseo/                # Parachain runtime (Paseo testnet)
-├── pallets/
-│   ├── transaction-storage/           # Core storage pallet
-│   │   └── primitives/                # Shared types (ContentHash, CID utilities)
-│   ├── hop-promotion/                 # HOP pool data promotion to chain storage
-│   └── common/                        # Shared pallet utilities (NoCurrency, call inspection)
 ├── sdk/
 │   ├── rust/                          # Rust SDK (no_std compatible)
 │   └── typescript/                    # TypeScript SDK (@parity/bulletin-sdk)
@@ -27,6 +20,8 @@ polkadot-bulletin-chain/
 ```
 
 ## Pallets
+
+The pallets are in [polkadot-sdk](https://github.com/paritytech/polkadot-sdk) under `substrate/frame/bulletin`. This repository uses them from crates.io.
 
 ### pallet-transaction-storage
 
@@ -57,4 +52,4 @@ Shared utilities including `NoCurrency` (a no-op fungible currency for pallets t
 
 ## Runtimes
 
-Two parachain runtimes (`bulletin-westend`, `bulletin-paseo`) share the same pallet composition with network-specific constants. Both use 24-second slots (4 relay chain slots), 10 MiB max block length, and a ~14 day retention period.
+Two parachain runtimes (`bulletin-westend`, `bulletin-paseo`) share the same pallet composition with network-specific constants. `bulletin-westend` is in polkadot-sdk (`cumulus/parachains/runtimes/bulletin/bulletin-westend`). Both use 24-second slots (4 relay chain slots), 10 MiB max block length, and a ~14 day retention period.

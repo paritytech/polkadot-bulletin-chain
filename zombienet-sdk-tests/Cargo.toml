@@ -41,7 +41,7 @@ async-trait = "0.1"
 bytes = "1"
 
 # Source compile-time limits (e.g. `DEFAULT_MAX_BLOCK_TRANSACTIONS`) from the pallet.
-pallet-bulletin-transaction-storage = { path = "../pallets/transaction-storage", default-features = false, features = ["std"] }
+pallet-bulletin-transaction-storage = { workspace = true, features = ["std"] }
 
 [features]
 zombie-sync-tests = []

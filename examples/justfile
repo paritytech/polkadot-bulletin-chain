@@ -165,7 +165,7 @@ external-runtime-paths name features="":
         ".external-runtimes/src/{{ name }}${VARIANT_SUFFIX}" \
         "external-runtime-wasm-{{ name }}${VARIANT_SUFFIX}-$SHA"
 
-# Build a runtime that lives in an external (Fellows) repo and print the WASM path.
+# Build a runtime that lives in an external repo and print the WASM path.
 # Different feature sets get separate checkouts and cached blobs.
 build-external-runtime name features="":
     #!/usr/bin/env bash
@@ -717,7 +717,7 @@ run-test-authorize-preimage-and-store test_dir ws_url="ws://127.0.0.1:10000" see
 # Parameters:
 #   endpoint - WebSocket URL of the Bulletin chain (default: wss://westend-bulletin-rpc.polkadot.io)
 #   wasm_path - Runtime WASM override; "none" forks the endpoint's own runtime
-#               (default: auto-built from source)
+#               (default: built from polkadot-sdk at the ref in scripts/runtimes-matrix.json)
 #   skip_build - Set to "true" to skip WASM build (default: false)
 run-test-auto-renew-chopsticks endpoint="wss://westend-bulletin-rpc.polkadot.io" wasm_path="" skip_build="false": npm-install
     #!/usr/bin/env bash
@@ -727,14 +727,13 @@ run-test-auto-renew-chopsticks endpoint="wss://westend-bulletin-rpc.polkadot.io"
 
     if [ "$WASM_PATH" = "none" ]; then
         WASM_PATH=""
-    else
-        if [ -z "$WASM_PATH" ]; then
-            WASM_PATH="$ROOT_DIR/target/release/wbuild/bulletin-westend-runtime/bulletin_westend_runtime.compact.compressed.wasm"
-        fi
-
-        if [ "{{ skip_build }}" != "true" ]; then
+    elif [ -z "$WASM_PATH" ]; then
+        if [ "{{ skip_build }}" = "true" ]; then
+            read -r _ WASM_DIR _ _ < <(just external-runtime-paths bulletin-westend)
+            WASM_PATH="$ROOT_DIR/$WASM_DIR/bulletin_westend_runtime.compact.compressed.wasm"
+        else
             echo "🔧 Building Westend runtime WASM..."
-            cargo build --release -p bulletin-westend-runtime
+            WASM_PATH="$(just build-external-runtime bulletin-westend)"
             echo "✅ WASM built: $WASM_PATH"
         fi
     fi
