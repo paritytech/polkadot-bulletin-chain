@@ -8,7 +8,7 @@
 
 ## E2E Release Process
 
-Replace `<NETWORK>` with your target: `westend`, `paseo`, or `pop`.
+Replace `<NETWORK>` with your target: `paseo` or `pop`.
 
 ### Step 1: Pre-release Checks
 
@@ -75,8 +75,8 @@ The release includes:
 **Option A - Automated (Recommended):**
 ```shell
 cd examples
-gh release download <TAG> -p "*westend*.wasm" -D .
-node upgrade_runtime.js "<SUDO_SEED>" ./bulletin_westend_runtime.compact.compressed.wasm <RPC>
+gh release download <TAG> -p "*paseo*.wasm" -D .
+node upgrade_runtime.js "<SUDO_SEED>" ./bulletin_paseo_runtime.compact.compressed.wasm <RPC>
 ```
 
 **Option B - Manual via polkadot.js:**
@@ -166,11 +166,11 @@ Two separate version tracks for git tags:
 
 | Track | Networks | Format | Examples |
 |-------|----------|--------|----------|
-| **Testnet** | westend, paseo | `v0.0.X` | v0.0.4, v0.0.5, v0.0.6 |
+| **Testnet** | paseo | `v0.0.X` | v0.0.4, v0.0.5, v0.0.6 |
 | **Production** | pop | `v1.x.y` | v1.0.0, v1.0.1, v1.1.0 |
 
 **Rules:**
 - Testnet releases increment the **patch** component only: `v0.0.4` → `v0.0.5` → `v0.0.6`.
 - Production releases follow semver: bump **minor** for new features, **patch** for fixes.
-- A single git tag triggers CI for **all** runtimes in the matrix (westend, paseo, polkadot). The tag version determines which track the release belongs to.
+- A `-paseo` tag builds and releases the Paseo runtime. The tag version determines which track the release belongs to.
 - Never use `v0.0.X` tags for production or `v1.x.y` tags for testnet-only releases.
