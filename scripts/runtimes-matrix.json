@@ -12,7 +12,7 @@
     },
     "external_runtime": {
       "repo": "https://github.com/paritytech/polkadot-sdk.git",
-      "ref": "f9251a69b062dc831485ea908916cd68d9d61982",
+      "ref": "polkadot-stable2612-rc3",
       "path": "./cumulus/parachains/runtimes/bulletin/bulletin-westend"
     }
   },
