@@ -2,15 +2,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 
 import { Tuple, type Codec } from "scale-ts";
-import { decAnyMetadata, unifyMetadata } from "@polkadot-api/substrate-bindings";
+import { AccountId, decAnyMetadata, unifyMetadata } from "@polkadot-api/substrate-bindings";
 import { getLookupFn, getDynamicBuilder } from "@polkadot-api/metadata-builders";
-import type { PolkadotClient } from "polkadot-api";
+import type { HexString, PolkadotClient, SS58String } from "polkadot-api";
 
 export interface ExtrinsicDecoder {
   address: Codec<unknown> | null;
   signature: Codec<unknown> | null;
   extByVersion: Record<number, Codec<unknown[]>>;
   palletByIndex: Map<number, { name: string; callsCodec: Codec<any> | null }>;
+  /** Accounts in the chain's SS58 format, the same one signers decode to. */
+  accountId: Codec<SS58String>;
 }
 
 export interface DecodedExtrinsic {
@@ -21,9 +23,8 @@ export interface DecodedExtrinsic {
   signed: boolean;
 }
 
-export async function buildExtrinsicDecoder(client: PolkadotClient): Promise<ExtrinsicDecoder> {
-  const finalized = await client.getFinalizedBlock();
-  const rawMeta = await client.getMetadata(finalized.hash);
+export async function buildExtrinsicDecoder(client: PolkadotClient, at?: HexString): Promise<ExtrinsicDecoder> {
+  const rawMeta = await client.getMetadata(at ?? (await client.getFinalizedBlock()).hash);
   const parsed = decAnyMetadata(rawMeta);
   const unified = unifyMetadata(parsed);
   const lookup = getLookupFn(unified);
@@ -52,7 +53,7 @@ export async function buildExtrinsicDecoder(client: PolkadotClient): Promise<Ext
     palletByIndex.set(p.index, { name: p.name, callsCodec });
   }
 
-  return { address, signature, extByVersion, palletByIndex };
+  return { address, signature, extByVersion, palletByIndex, accountId: AccountId(builder.ss58Prefix) };
 }
 
 function compactLen(bytes: Uint8Array, offset: number): number {
@@ -128,15 +129,12 @@ export function decodeExtrinsic(rawBytes: Uint8Array, dec: ExtrinsicDecoder): De
   };
 }
 
+// PAPI decodes `AccountId32` as an SS58 string in the chain's format.
 function extractAccountId(addr: unknown): string | undefined {
+  if (typeof addr === "string") return addr;
   if (addr && typeof addr === "object" && "type" in addr && "value" in addr) {
     const a = addr as { type: string; value: unknown };
-    if (a.type === "Id" && a.value instanceof Uint8Array) {
-      return "0x" + Array.from(a.value).map((b) => b.toString(16).padStart(2, "0")).join("");
-    }
-  }
-  if (addr instanceof Uint8Array && addr.length === 32) {
-    return "0x" + Array.from(addr).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (a.type === "Id" && typeof a.value === "string") return a.value;
   }
   return undefined;
 }

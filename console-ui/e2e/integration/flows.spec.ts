@@ -11,6 +11,7 @@
  *   A local parachain network via `just dev` or `just test-e2e`
  *   (node running on ws://localhost:10000 with IPFS enabled)
  */
+import type { Page } from "@playwright/test";
 import { test, expect } from "../fixtures";
 import { waitForConnection, waitForMinBlock, navigateTo } from "../utils";
 
@@ -25,6 +26,7 @@ test.describe("Preimage Round-Trip", () => {
   }) => {
     const testData = `Hello Bulletin Chain! Integration test ${Date.now()}`;
     let uploadedCid: string;
+    let feedPage: Page;
 
     // ── Step 1: Authorize preimage via Faucet ──────────────────────
 
@@ -54,6 +56,12 @@ test.describe("Preimage Round-Trip", () => {
       ).toBeVisible({ timeout: 60_000 });
     });
 
+    await test.step("open the console on another page", async () => {
+      feedPage = await page.context().newPage();
+      await feedPage.goto("/");
+      await waitForConnection(feedPage);
+    });
+
     // ── Step 2: Upload with preimage auth (unsigned) ───────────────
 
     await test.step("upload data using preimage authorization", async () => {
@@ -79,6 +87,24 @@ test.describe("Preimage Round-Trip", () => {
       uploadedCid = await cidDisplay.inputValue();
       expect(uploadedCid).toBeTruthy();
       expect(uploadedCid.length).toBeGreaterThan(10);
+    });
+
+    await test.step("live feed lists the upload, scanned before the page was opened", async () => {
+      await navigateTo(feedPage, "Live Feed");
+      const entry = feedPage
+        .getByTestId("feed-upload")
+        .filter({ has: feedPage.locator(`a[href$="cid=${uploadedCid}"]`) });
+      await expect(entry).toBeVisible({ timeout: 60_000 });
+      await expect(entry.getByText("Unsigned (preimage)")).toBeVisible();
+      await expect(entry.getByText(`${testData.length} B`)).toBeVisible();
+      await expect(entry.getByText("Text", { exact: true })).toBeVisible();
+      await expect(entry.getByText(testData)).toBeVisible();
+
+      await navigateTo(feedPage, "Explorer");
+      await expect(feedPage.getByRole("heading", { name: "Block Explorer" })).toBeVisible();
+      await navigateTo(feedPage, "Live Feed");
+      await expect(entry).toBeVisible({ timeout: 5_000 });
+      await feedPage.close();
     });
 
     // ── Step 3: Download via IPFS gateway and verify content ───────
