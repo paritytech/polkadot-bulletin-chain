@@ -42,7 +42,7 @@ pallet-bulletin-hop-promotion = { version = "0.15.0", default-features = false }
 pallet-bulletin-transaction-storage = { version = "0.15.0", default-features = false }
 pallet-bulletin-transaction-storage-runtime-api = { version = "0.15.0", default-features = false }
 
-# Polkadot SDK crates (shared git revision)
+# Polkadot SDK crates (stable2611)
 frame-benchmarking = { version = "51.0.0", default-features = false }
 frame-executive = { version = "50.0.0", default-features = false }
 frame-support = { version = "50.0.0", default-features = false }

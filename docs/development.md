@@ -48,6 +48,7 @@ just binaries-all                   # cold-cache convenience: every group
 
 just chain-spec westend             # build runtime from polkadot-sdk + emit zombienet/bulletin-westend-spec.json
 just chain-spec paseo               # same for paseo
+FORCE_REBUILD_SPEC=1 just chain-spec westend # rebuild an existing spec, e.g. after a ref change in scripts/runtimes-matrix.json
 
 just test-zombienet-auto-renew      # auto-renew e2e suite (matrix: westend|paseo)
 just test-zombienet-sync            # sync e2e suite
