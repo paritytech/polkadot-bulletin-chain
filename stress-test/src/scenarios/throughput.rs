@@ -116,6 +116,50 @@ fn build_sweep_steps(variant_filter: Option<&str>) -> anyhow::Result<Vec<BlockCa
 	}
 }
 
+struct ThroughputRates {
+	tx_per_sec: f64,
+	bytes_per_sec: f64,
+	window_secs: f64,
+}
+
+/// Transactions and bytes per second from the same blocks and the same time window.
+///
+/// Uses the client receive time of the steady-state blocks. On-chain timestamps are unreliable
+/// with elastic scaling, because several blocks of one relay slot have the same
+/// `pallet_timestamp::Now` value. N blocks cover N-1 intervals, so the window adds one average
+/// interval. Without receive times the window is the whole run and the blocks are all measured
+/// blocks.
+fn throughput_rates(
+	measured: &[&BlockStats],
+	steady: &[&BlockStats],
+	run_duration: std::time::Duration,
+) -> ThroughputRates {
+	let steady_window_ms = match (
+		steady.first().and_then(|block| block.received_at_ms),
+		steady.last().and_then(|block| block.received_at_ms),
+	) {
+		(Some(first), Some(last)) if last > first => Some(last - first),
+		_ => None,
+	};
+	let (blocks, window_secs) = match steady_window_ms {
+		Some(window_ms) => {
+			let interval_ms = window_ms as f64 / (steady.len() - 1).max(1) as f64;
+			(steady, (window_ms as f64 + interval_ms) / 1000.0)
+		},
+		None => (measured, run_duration.as_secs_f64()),
+	};
+	if window_secs <= 0.0 {
+		return ThroughputRates { tx_per_sec: 0.0, bytes_per_sec: 0.0, window_secs };
+	}
+	let tx_count: u64 = blocks.iter().map(|block| block.tx_count).sum();
+	let byte_count: u64 = blocks.iter().map(|block| block.payload_bytes).sum();
+	ThroughputRates {
+		tx_per_sec: tx_count as f64 / window_secs,
+		bytes_per_sec: byte_count as f64 / window_secs,
+		window_secs,
+	}
+}
+
 fn scenario_result_from_bulk(
 	result: &store::BulkStoreResult,
 	account_count: usize,
@@ -142,14 +186,12 @@ fn scenario_result_from_bulk(
 		_ => measured.clone(),
 	};
 
-	let steady_bytes: u64 = steady.iter().map(|b| b.payload_bytes).sum();
 	let peak = steady.iter().map(|b| b.tx_count).max().unwrap_or(0);
 	let avg = if !steady.is_empty() {
 		steady.iter().map(|b| b.tx_count).sum::<u64>() as f64 / steady.len() as f64
 	} else {
 		0.0
 	};
-	let measured_confirmed: u64 = measured.iter().map(|b| b.tx_count).sum();
 	let prefill_count = all_blocks.iter().filter(|b| b.prefill).count();
 	let empty_count = steady.iter().filter(|b| b.tx_count == 0).count();
 
@@ -160,28 +202,8 @@ fn scenario_result_from_bulk(
 		None
 	};
 
-	// Use client-side wall clock of steady-state blocks for throughput.
-	// On-chain timestamps are unreliable with elastic scaling — multiple blocks
-	// per relay slot share the same pallet_timestamp::Now value.
-	let steady_wall_ms = match (
-		steady.first().and_then(|b| b.received_at_ms),
-		steady.last().and_then(|b| b.received_at_ms),
-	) {
-		(Some(first), Some(last)) if last > first => last - first,
-		_ => 0,
-	};
-	// Add one block interval estimate so we don't undercount (N blocks span N-1 gaps).
-	let steady_wall_secs = if steady_wall_ms > 0 && !steady.is_empty() {
-		let per_block_ms = steady_wall_ms as f64 / (steady.len() - 1).max(1) as f64;
-		(steady_wall_ms as f64 + per_block_ms) / 1000.0
-	} else {
-		result.duration.as_secs_f64()
-	};
-	let (tps, bps) = if steady_wall_secs > 0.0 {
-		(measured_confirmed as f64 / steady_wall_secs, steady_bytes as f64 / steady_wall_secs)
-	} else {
-		(0.0, 0.0)
-	};
+	let ThroughputRates { tx_per_sec: tps, bytes_per_sec: bps, window_secs: steady_wall_secs } =
+		throughput_rates(&measured, &steady, result.duration);
 
 	tracing::info!(
 		"block-cap: {} total blocks ({} prefill, {} measured), {} steady-state \
@@ -234,6 +256,12 @@ fn scenario_result_from_bulk(
 		reads_per_sec: None,
 		read_bytes_per_sec: None,
 		data_verified: None,
+		run_start_unix_secs: None,
+		result_unix_secs: None,
+		run_id: None,
+		instance_id: None,
+		write_client_cpu_utilization: None,
+		read_client_cpu_utilization: None,
 	}
 }
 
@@ -348,11 +376,12 @@ pub async fn run_block_capacity_sweep(
 			 ≈ {accounts_per_iter} accounts/iter), est. pool demand ~{est_pool_mb} MB ===",
 		);
 
-		let run_id = std::time::SystemTime::now()
+		let run_start_unix_millis = std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.unwrap_or_default()
 			.as_millis();
-		let seed = format!("T2sweep_{label}_{run_id}");
+		let seed = crate::identity::run_identity()
+			.one_shot_account_seed(&format!("T2sweep_{label}"), run_start_unix_millis);
 		let plans: Vec<IterationPlan> =
 			pipeline::build_iteration_plans(accounts_needed, accounts_per_iter, &seed);
 		let txpool_pause = pipeline::POOL_PENDING_PAUSE_THRESHOLD;
@@ -743,9 +772,84 @@ pub async fn run_sequential_upload(
 		reads_per_sec: None,
 		read_bytes_per_sec: None,
 		data_verified: None,
+		run_start_unix_secs: None,
+		result_unix_secs: None,
+		run_id: None,
+		instance_id: None,
+		write_client_cpu_utilization: None,
+		read_client_cpu_utilization: None,
 	};
 
 	results.push(scenario);
 	on_result(results);
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+	use std::time::Duration;
+
+	fn block(number: u64, tx_count: u64, payload_bytes: u64, received_at_secs: u64) -> BlockStats {
+		BlockStats {
+			number,
+			tx_count,
+			payload_bytes,
+			prefill: false,
+			timestamp_ms: None,
+			hash: None,
+			finalized: true,
+			received_at_ms: Some(received_at_secs * 1000),
+			interval_ms: None,
+		}
+	}
+
+	#[test]
+	fn steady_state_rate_window() {
+		let blocks = [
+			block(1, 10, 10_000, 0),
+			block(2, 100, 1_000_000, 6),
+			block(3, 100, 1_000_000, 12),
+			block(4, 100, 1_000_000, 18),
+			block(5, 10, 10_000, 24),
+		];
+		let measured: Vec<&BlockStats> = blocks.iter().collect();
+		let steady = &measured[1..4];
+
+		let rates = throughput_rates(&measured, steady, Duration::from_secs(90));
+
+		assert_eq!(
+			rates.window_secs, 18.0,
+			"3 full blocks with 6 s between them cover 18 s; the 90 s run duration contains \
+			 ramp-up and the finalization delay and must not lower the capacity result"
+		);
+		assert!(
+			(rates.tx_per_sec - 300.0 / 18.0).abs() < 1e-9,
+			"tx/s must use the transactions of the steady-state blocks only, got {}",
+			rates.tx_per_sec
+		);
+		assert!(
+			(rates.bytes_per_sec - 3_000_000.0 / 18.0).abs() < 1e-9,
+			"bytes/s must use the same blocks and window as tx/s, got {}",
+			rates.bytes_per_sec
+		);
+	}
+
+	#[test]
+	fn rate_without_receive_times() {
+		let mut blocks = [block(1, 100, 1_000_000, 0), block(2, 100, 1_000_000, 0)];
+		for block in &mut blocks {
+			block.received_at_ms = None;
+		}
+		let measured: Vec<&BlockStats> = blocks.iter().collect();
+
+		let rates = throughput_rates(&measured, &measured, Duration::from_secs(20));
+
+		assert_eq!(
+			(rates.tx_per_sec, rates.bytes_per_sec),
+			(10.0, 100_000.0),
+			"without block receive times the result must use all measured blocks over the \
+			 run duration, not report zero"
+		);
+	}
 }

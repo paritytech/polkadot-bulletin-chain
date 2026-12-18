@@ -55,6 +55,16 @@ struct SubmitCounters {
 /// monitor to attribute payload bytes to blocks (separate lock from counters to reduce contention).
 type ContentHashMap = std::collections::HashMap<[u8; 32], u64>;
 
+fn own_store_totals(
+	own_payload_sizes: &mut ContentHashMap,
+	block_content_hashes: &[[u8; 32]],
+) -> (u64, u64) {
+	block_content_hashes
+		.iter()
+		.filter_map(|content_hash| own_payload_sizes.remove(content_hash))
+		.fold((0, 0), |(count, bytes), payload_size| (count + 1, bytes + payload_size))
+}
+
 /// Bounded capacity for the generator → reader `mpsc` (backpressure when full).
 pub const WORK_CHANNEL_CAPACITY: usize = 1000;
 
@@ -323,7 +333,7 @@ fn spawn_pipeline_dual_monitor(
 				timestamp_ms: pb.timestamp_ms,
 				hash: Some(format!("{:?}", pb.hash)),
 				finalized: true,
-				received_at_ms: None,
+				received_at_ms: Some(pb.received_at_ms),
 				interval_ms,
 			});
 		};
@@ -356,22 +366,15 @@ fn spawn_pipeline_dual_monitor(
 
 			tokio::select! {
 				Some(block) = best_rx.recv() => {
+					let received_at_ms = crate::store::now_ms();
 					let block_number = block.number() as u64;
 					let block_hash = block.hash();
 					new_block_notify.notify_waiters();
 
 					// Lightweight: get content hashes from Stored events (no block body fetch).
 					let hashes = stored_content_hashes(&block).await;
-					let store_tx_count = hashes.len() as u64;
-
-					// Look up actual extrinsic sizes and remove entries.
-					let store_tx_bytes = {
-						let mut map = content_hash_map.lock().unwrap();
-						hashes
-							.iter()
-							.filter_map(|h| map.remove(h))
-							.sum::<u64>()
-					};
+					let (store_tx_count, store_tx_bytes) =
+						own_store_totals(&mut content_hash_map.lock().unwrap(), &hashes);
 
 					// Only read timestamp for blocks with txs (skip empty blocks).
 					let timestamp_ms = if store_tx_count == 0 {
@@ -432,6 +435,7 @@ fn spawn_pipeline_dual_monitor(
 						tx_count: store_tx_count,
 						payload_bytes: store_tx_bytes,
 						timestamp_ms,
+						received_at_ms,
 					});
 
 					// If already finalized (lagging best), confirm immediately.
@@ -1246,4 +1250,28 @@ pub async fn generate_block_capacity_work(
 	}
 
 	Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn own_transaction_count() {
+		let mut own_payload_sizes = ContentHashMap::from([([1; 32], 1024), ([2; 32], 2048)]);
+		let block_content_hashes = [[1; 32], [9; 32], [2; 32], [8; 32]];
+
+		assert_eq!(
+			own_store_totals(&mut own_payload_sizes, &block_content_hashes),
+			(2, 3072),
+			"a block that also contains store transactions of another instance must add only \
+			 this instance's transactions and bytes, or the sum over instances counts every \
+			 transaction once per instance"
+		);
+		assert_eq!(
+			own_store_totals(&mut own_payload_sizes, &block_content_hashes),
+			(0, 0),
+			"a transaction must add to the totals one time only"
+		);
+	}
 }
