@@ -4,7 +4,7 @@
 import { bind } from "@react-rxjs/core";
 import { CID } from "multiformats/cid";
 import type { BlockInfo, PolkadotClient } from "polkadot-api";
-import { BehaviorSubject, EMPTY, catchError, combineLatest, finalize, from, mergeMap, switchMap } from "rxjs";
+import { BehaviorSubject, EMPTY, catchError, combineLatest, defer, finalize, from, mergeMap, switchMap } from "rxjs";
 import { fetchFromBitswapRpc } from "@/lib/bitswap-rpc";
 import { describeContent, mediaBytes, withoutMedia, type ContentSummary } from "@/lib/content-type";
 import { createUploadReader, manifestOf, type FeedUpload } from "@/lib/upload-feed";
@@ -95,24 +95,27 @@ combineLatest([client$, api$])
         switchMap((readUploads) => {
           let previous: BlockInfo | undefined;
           return client.finalizedBlock$.pipe(
-            // `mergeMap` calls `readUploads` synchronously per block, in finalization order.
+            // `mergeMap` pins each block and picks its decoder synchronously, in finalization order;
+            // a block left waiting behind a slow one would be unpinned once a later block finalizes.
             mergeMap((block) => {
               const gapLength = previous ? block.number - previous.number - 1 : 0;
               if (!previous) updateFeed(() => ({ startBlock: block.number }));
               if (gapLength > 0) updateFeed((feed) => ({ gapBlockCount: (feed.gapBlockCount ?? 0) + gapLength }));
               previous = block;
-              // Pin before the async reads so the block isn't released while they run.
-              const release = client.hodlBlock(block.hash);
-              const uploads = readUploads(block, gapLength > 0).then((blockUploads) =>
-                Promise.all(blockUploads.map((upload) => attachFirstChunk(upload, blockUploads, client))),
-              );
-              return from(uploads).pipe(
+              // `defer` turns a failed pin into a failure of this block rather than of the subscription.
+              return defer(() => {
+                // Pin before the async reads so the block isn't released while they run.
+                const release = client.hodlBlock(block.hash);
+                const uploads = readUploads(block, gapLength > 0).then((blockUploads) =>
+                  Promise.all(blockUploads.map((upload) => attachFirstChunk(upload, blockUploads, client))),
+                );
+                return from(uploads).pipe(finalize(release));
+              }).pipe(
                 catchError((err) => {
                   const last = `${formatBlockNumber(block.number)}: ${errorMessage(err)}`;
                   updateFeed((feed) => ({ blockFailures: { count: (feed.blockFailures?.count ?? 0) + 1, last } }));
                   return EMPTY;
                 }),
-                finalize(release),
               );
             }),
             catchError((err) => {

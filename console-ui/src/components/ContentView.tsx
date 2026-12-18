@@ -6,6 +6,7 @@ import type { CarBlock, ContentPreview, ContentSummary, MediaKind } from "@/lib/
 import { formatAddress, formatBytes } from "@/utils/format";
 
 const BOX = "max-h-64 overflow-auto rounded-md bg-secondary/50 p-2 font-mono text-xs";
+const FRAME = "max-h-64 max-w-full rounded-md border";
 const BLOCK_TEXT_CHARS = 80;
 
 /** Image, player or PDF viewer for `src`; an image or player that fails to load doesn't render anything. */
@@ -16,9 +17,9 @@ export function MediaView({ media, src, title }: { media: MediaKind; src: string
   const onError = () => setErrorSrc(src);
   switch (media) {
     case "image":
-      return <img src={src} alt={title} loading="lazy" onError={onError} className="max-h-64 max-w-full rounded-md border" />;
+      return <img src={src} alt={title} loading="lazy" onError={onError} className={FRAME} />;
     case "video":
-      return <video src={src} controls muted preload="metadata" onError={onError} className="max-h-64 max-w-full rounded-md border" />;
+      return <video src={src} controls muted preload="metadata" onError={onError} className={FRAME} />;
     case "audio":
       return <audio src={src} controls preload="metadata" onError={onError} className="w-full max-w-md" />;
     case "pdf":
@@ -57,8 +58,8 @@ function CarContents({ roots, blocks, total }: { roots: string[]; blocks: CarBlo
     <div className="space-y-2">
       {roots.length > 0 && <p className="break-all font-mono text-xs text-muted-foreground">root {roots.join(", ")}</p>}
       <ul className={BOX}>
-        {blocks.map(({ cid, size, content }) => (
-          <li key={cid} className="break-words" title={cid}>
+        {blocks.map(({ cid, size, content }, index) => (
+          <li key={index} className="break-words" title={cid}>
             <span className="text-muted-foreground">{formatAddress(cid, 6)}</span> {content.label} · {formatBytes(size)}
             {blockDetail(content)}
           </li>
@@ -67,8 +68,8 @@ function CarContents({ roots, blocks, total }: { roots: string[]; blocks: CarBlo
       </ul>
       {media.length > 0 && (
         <div className="flex flex-wrap items-start gap-2">
-          {media.map(({ cid, content }) => (
-            <div key={cid} className="w-32">
+          {media.map(({ content }, index) => (
+            <div key={index} className="w-32">
               <ContentView preview={content.preview!} title={content.label} />
             </div>
           ))}

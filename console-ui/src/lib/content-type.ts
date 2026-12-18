@@ -113,7 +113,7 @@ async function describeBytes(data: Uint8Array, unpack: boolean): Promise<Content
   const textual = !fileType || fileType.mime === "application/xml" || fileType.mime.startsWith("text/");
   const text = textual ? describeText(data) : undefined;
   if (text && fileType?.mime.startsWith("text/")) {
-    return { ...text, label: `${fileType.ext.toUpperCase()} ${fileCategory(fileType.mime)}`, mime: fileType.mime };
+    return { ...text, label: fileTypeLabel(fileType), mime: fileType.mime };
   }
   if (text) return text;
   if (fileType) return describeFileType(data, fileType, unpack);
@@ -143,10 +143,11 @@ function looksRandom(data: Uint8Array): boolean {
 
 async function describeFileType(
   data: Uint8Array,
-  { ext, mime }: FileTypeResult,
+  fileType: FileTypeResult,
   unpack: boolean,
 ): Promise<ContentSummary> {
-  const label = `${ext.toUpperCase()} ${fileCategory(mime)}`;
+  const { mime } = fileType;
+  const label = fileTypeLabel(fileType);
   const media = mime === "application/pdf" ? "pdf" : mime.split("/")[0];
   if (media === "image" || media === "video" || media === "audio" || media === "pdf") {
     return { label, mime, preview: { kind: "media", media, blob: toBlob(data, mime) } };
@@ -160,6 +161,10 @@ async function describeFileType(
   }
   const entries = mime === "application/x-tar" ? listTar(data) : isZip(data) ? listZip(data) : [];
   return entries.length > 0 ? { label, mime, preview: listing(entries) } : { label, mime };
+}
+
+function fileTypeLabel({ ext, mime }: FileTypeResult): string {
+  return `${ext.toUpperCase()} ${fileCategory(mime)}`;
 }
 
 function fileCategory(mime: string): string {
