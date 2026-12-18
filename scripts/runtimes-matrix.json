@@ -48,7 +48,7 @@
     },
     "external_runtime": {
       "repo": "https://github.com/polkadot-fellows/runtimes.git",
-      "ref": "1eda067ba20224c8f5a236f6105c1340d94178c9",
+      "ref": "744860451c1253290131ac46b1305805515fdb57",
       "path": "./system-parachains/bulletin/bulletin-polkadot"
     }
   },
