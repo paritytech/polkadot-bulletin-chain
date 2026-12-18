@@ -17,11 +17,12 @@ A web-based console for interacting with the Polkadot Bulletin Chain. Upload and
 - **Data Download**: Retrieve data by CID via IPFS gateway
 - **Authorization Management**: View account and preimage authorizations
 - **Block Explorer**: Browse recent blocks and transactions
+- **Live Feed**: Watch data being stored as blocks finalize, with the uploading account, CID and size, and the content shown by type: images, video and audio players, PDFs, text and JSON, archive and directory listings, and chunked files grouped under their manifest
 - **Network Selection**: Connect to local dev, Westend, or Polkadot networks
 
 ## Prerequisites
 
-- Node.js 18+ or Bun
+- Node.js 22+ or Bun
 - A running Bulletin Chain node (for local development)
 - A browser wallet extension (Polkadot.js, Talisman, PolkaGate, etc.)
 
