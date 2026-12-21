@@ -137,7 +137,10 @@ pub mod migrations {
 	use super::*;
 
 	/// Unreleased migrations. Add new ones here:
-	pub type Unreleased = (cumulus_pallet_parachain_system::migration::MigrateV3ToV4<Runtime>,);
+	pub type Unreleased = (
+		cumulus_pallet_parachain_system::migration::MigrateV3ToV4<Runtime>,
+		pallet_xcm::migration::v2::MigrateToV2<Runtime>,
+	);
 
 	/// Migrations/checks that do not need to be versioned and can run on every update.
 	pub type Permanent = (
