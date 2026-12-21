@@ -331,6 +331,7 @@ impl cumulus_pallet_parachain_system::Config for Runtime {
 	type ConsensusHook = ConsensusHook;
 	type RelayParentOffset = ConstU32<RELAY_PARENT_OFFSET>;
 	type SchedulingSignatureVerifier = ();
+	type ConsumptionRecordSource = ();
 }
 
 type ConsensusHook = cumulus_pallet_aura_ext::FixedVelocityConsensusHook<
@@ -1116,7 +1117,9 @@ impl_runtime_apis! {
 
 				/// `Utility::batch`, so weighing a `Transact` recurses over every nested call.
 				fn batch_call(calls: Vec<RuntimeCall>) -> Option<RuntimeCall> {
-					Some(RuntimeCall::Utility(pallet_utility::Call::<Runtime>::batch { calls }))
+					Some(RuntimeCall::Utility(pallet_utility::Call::<Runtime>::batch {
+						calls: calls.into_iter().map(Into::into).collect(),
+					}))
 				}
 			}
 
