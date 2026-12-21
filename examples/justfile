@@ -551,7 +551,8 @@ papi-generate ws_url="ws://127.0.0.1:10000": npm-install
 
 # Setup all services for IPFS
 # Parameters:
-#   runtime - Runtime to build and run (e.g., "bulletin-westend-runtime" or "bulletin-paseo-runtime")
+#   runtime - Runtime name (e.g., "bulletin-westend-runtime" or "bulletin-paseo-runtime"),
+#             taken from ../scripts/runtimes-matrix.json
 #   ipfs_mode - IPFS backend: "kubo-docker" (default) or "kubo-native" (local, no Docker required)
 setup-services test_dir runtime ipfs_mode="kubo-docker": npm-install
     #!/usr/bin/env bash
