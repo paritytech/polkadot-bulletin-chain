@@ -5,24 +5,18 @@ homepage = "https://github.com/paritytech/polkadot-bulletin-chain"
 repository = "https://github.com/paritytech/polkadot-bulletin-chain.git"
 
 [workspace.dependencies]
+# Local workspace members
+bulletin-paseo-runtime = { path = "runtimes/bulletin-paseo" }
+bulletin-sdk-rust = { path = "sdk/rust", default-features = false }
+
+# External crates
 cid = { version = "0.11.1", default-features = false }
 clap = { version = "4.2.5" }
 codec = { package = "parity-scale-codec", version = "3.7.5", default-features = false }
-cumulus-pallet-aura-ext = { version = "0.33.0", default-features = false }
-cumulus-pallet-parachain-system = { version = "0.33.0", default-features = false }
-cumulus-pallet-session-benchmarking = { version = "32.0.0", default-features = false }
-cumulus-pallet-weight-reclaim = { version = "0.13.0", default-features = false }
-cumulus-pallet-xcm = { version = "0.29.0", default-features = false }
-cumulus-pallet-xcmp-queue = { version = "0.36.0", default-features = false }
-cumulus-primitives-aura = { version = "0.26.0", default-features = false }
-cumulus-primitives-core = { version = "0.28.0", default-features = false }
-cumulus-primitives-utility = { version = "0.36.0", default-features = false }
 futures = { version = "0.3.21" }
 hex = { version = "0.4" }
 jsonrpsee = { version = "0.24.3" }
 litep2p = { version = "0.13" }
-parachain-info = { version = "0.30.0", package = "staging-parachain-info", default-features = false }
-polkadot-parachain-primitives = { version = "25.0.0", default-features = false }
 scale-info = { version = "2.11.6", default-features = false }
 serde = { version = "1.0.126" }
 serde_json = { version = "1.0.132", default-features = false }
@@ -30,79 +24,74 @@ smallvec = { version = "1.15.1", default-features = false }
 tracing = { version = "0.1.41", default-features = false }
 tracing-subscriber = { version = "=0.3.20" }
 
-# Local workspace members
-bulletin-paseo-runtime = { path = "runtimes/bulletin-paseo" }
-bulletin-sdk-rust = { path = "sdk/rust", default-features = false }
+# Polkadot SDK crates, all from one release: polkadot-stable2612
 
-# Bulletin pallets (source: polkadot-sdk, `substrate/frame/bulletin`)
-bulletin-pallets-common = { version = "0.15.0", default-features = false }
-bulletin-transaction-storage-primitives = { version = "0.15.0", default-features = false }
-pallet-bulletin-data-renewal = { version = "0.15.0", default-features = false }
-pallet-bulletin-hop-promotion = { version = "0.15.0", default-features = false }
-pallet-bulletin-transaction-storage = { version = "0.15.0", default-features = false }
-pallet-bulletin-transaction-storage-runtime-api = { version = "0.15.0", default-features = false }
+# Bulletin pallets (`substrate/frame/bulletin`)
+bulletin-pallets-common = { version = "0.16.0", default-features = false }
+bulletin-transaction-storage-primitives = { version = "0.16.0", default-features = false }
+pallet-bulletin-data-renewal = { version = "0.16.0", default-features = false }
+pallet-bulletin-hop-promotion = { version = "0.16.0", default-features = false }
+pallet-bulletin-transaction-storage = { version = "0.16.0", default-features = false }
+pallet-bulletin-transaction-storage-runtime-api = { version = "0.16.0", default-features = false }
 
-# Polkadot SDK crates (shared git revision)
-frame-benchmarking = { version = "51.0.0", default-features = false }
-frame-executive = { version = "50.0.0", default-features = false }
-frame-support = { version = "50.0.0", default-features = false }
-frame-system = { version = "50.0.0", default-features = false }
-frame-system-benchmarking = { version = "51.0.0", default-features = false }
-frame-system-rpc-runtime-api = { version = "45.0.0", default-features = false }
-frame-try-runtime = { version = "0.56.0", default-features = false }
-
-sp-api = { version = "45.0.0", default-features = false }
-sp-block-builder = { version = "45.0.0", default-features = false }
-sp-core = { version = "44.0.0", default-features = false }
-sp-genesis-builder = { version = "0.26.0", default-features = false }
-sp-hop = { version = "0.5.0", default-features = false }
-sp-inherents = { version = "45.0.0", default-features = false }
-sp-io = { version = "50.0.0", default-features = false }
-sp-keyring = { version = "50.0.0", default-features = false }
-sp-offchain = { version = "45.0.0", default-features = false }
-sp-runtime = { version = "50.0.0", default-features = false }
-sp-session = { version = "47.0.0", default-features = false }
+cumulus-pallet-aura-ext = { version = "0.34.0", default-features = false }
+cumulus-pallet-parachain-system = { version = "0.34.0", default-features = false }
+cumulus-pallet-session-benchmarking = { version = "33.0.0", default-features = false }
+cumulus-pallet-weight-reclaim = { version = "0.14.0", default-features = false }
+cumulus-pallet-xcm = { version = "0.30.0", default-features = false }
+cumulus-pallet-xcmp-queue = { version = "0.37.0", default-features = false }
+cumulus-primitives-aura = { version = "0.27.0", default-features = false }
+cumulus-primitives-core = { version = "0.29.0", default-features = false }
+cumulus-primitives-utility = { version = "0.37.0", default-features = false }
+frame-benchmarking = { version = "52.0.0", default-features = false }
+frame-executive = { version = "51.0.0", default-features = false }
+frame-metadata-hash-extension = { version = "0.19.0", default-features = false }
+frame-support = { version = "51.0.0", default-features = false }
+frame-system = { version = "51.0.0", default-features = false }
+frame-system-benchmarking = { version = "52.0.0", default-features = false }
+frame-system-rpc-runtime-api = { version = "46.0.0", default-features = false }
+frame-try-runtime = { version = "0.57.0", default-features = false }
+pallet-aura = { version = "51.0.0", default-features = false }
+pallet-authorship = { version = "51.0.0", default-features = false }
+pallet-balances = { version = "53.0.0", default-features = false }
+pallet-collator-selection = { version = "33.0.0", default-features = false }
+pallet-message-queue = { version = "55.0.0", default-features = false }
+pallet-migrations = { version = "22.0.0", default-features = false }
+pallet-session = { version = "52.0.0", default-features = false }
+pallet-skip-feeless-payment = { version = "26.0.0", default-features = false }
+pallet-sudo = { version = "52.0.0", default-features = false }
+pallet-timestamp = { version = "51.0.0", default-features = false }
+pallet-transaction-payment = { version = "52.0.0", default-features = false }
+pallet-transaction-payment-rpc-runtime-api = { version = "52.0.0", default-features = false }
+pallet-utility = { version = "52.0.0", default-features = false }
+pallet-xcm = { version = "33.0.0", default-features = false }
+pallet-xcm-benchmarks = { version = "33.0.0", default-features = false }
+parachain-info = { version = "0.31.0", package = "staging-parachain-info", default-features = false }
+parachains-common = { version = "41.0.0", default-features = false }
+parachains-runtimes-test-utils = { version = "42.0.0", default-features = true }
+polkadot-parachain-primitives = { version = "26.0.0", default-features = false }
+polkadot-runtime-common = { version = "36.0.0", default-features = false }
+sp-api = { version = "46.0.0", default-features = false }
+sp-block-builder = { version = "46.0.0", default-features = false }
+sp-consensus-aura = { version = "0.52.0", default-features = false }
+sp-core = { version = "45.0.0", default-features = false }
+sp-genesis-builder = { version = "0.27.0", default-features = false }
+sp-hop = { version = "0.6.0", default-features = false }
+sp-inherents = { version = "46.0.0", default-features = false }
+sp-io = { version = "51.0.0", default-features = false }
+sp-keyring = { version = "51.0.0", default-features = false }
+sp-offchain = { version = "46.0.0", default-features = false }
+sp-runtime = { version = "51.0.0", default-features = false }
+sp-session = { version = "48.0.0", default-features = false }
 sp-storage = { version = "25.0.0", default-features = false }
-sp-transaction-pool = { version = "45.0.0", default-features = false }
-sp-transaction-storage-proof = { version = "45.0.0", default-features = false }
-sp-version = { version = "48.0.0", default-features = false }
-
-pallet-authorship = { version = "50.0.0", default-features = false }
-pallet-migrations = { version = "21.0.0", default-features = false }
-pallet-session = { version = "51.0.0", default-features = false }
-pallet-skip-feeless-payment = { version = "25.0.0", default-features = false }
-pallet-sudo = { version = "51.0.0", default-features = false }
-pallet-timestamp = { version = "50.0.0", default-features = false }
-pallet-transaction-payment = { version = "51.0.0", default-features = false }
-pallet-transaction-payment-rpc-runtime-api = { version = "51.0.0", default-features = false }
-
-pallet-xcm = { version = "32.0.0", default-features = false }
-xcm = { version = "26.0.0", package = "staging-xcm", default-features = false }
-xcm-builder = { version = "32.0.0", package = "staging-xcm-builder", default-features = false }
-xcm-executor = { version = "30.0.0", package = "staging-xcm-executor", default-features = false }
-
-# Parachains common primitives (needed by runtimes)
-parachains-common = { version = "40.0.0", default-features = false }
-
-# Runtime metadata hash extension
-frame-metadata-hash-extension = { version = "0.18.0", default-features = false }
-
-# Polkadot runtime common utilities
-parachains-runtimes-test-utils = { version = "41.0.0", default-features = true }
-polkadot-runtime-common = { version = "35.0.0", default-features = false }
-sp-consensus-aura = { version = "0.51.0", default-features = false }
-xcm-runtime-apis = { version = "0.18.0", default-features = false }
-
-# Additional FRAME pallets used by the runtime
-pallet-aura = { version = "50.0.0", default-features = false }
-pallet-balances = { version = "52.0.0", default-features = false }
-pallet-collator-selection = { version = "32.0.0", default-features = false }
-pallet-message-queue = { version = "54.0.0", default-features = false }
-pallet-utility = { version = "51.0.0", default-features = false }
-pallet-xcm-benchmarks = { version = "32.0.0", default-features = false }
-
-# Substrate tooling
-substrate-wasm-builder = { version = "36.0.0" }
+sp-transaction-pool = { version = "46.0.0", default-features = false }
+sp-transaction-storage-proof = { version = "46.0.0", default-features = false }
+sp-version = { version = "49.0.0", default-features = false }
+substrate-wasm-builder = { version = "37.0.0" }
+xcm = { version = "27.0.0", package = "staging-xcm", default-features = false }
+xcm-builder = { version = "33.0.0", package = "staging-xcm-builder", default-features = false }
+xcm-executor = { version = "31.0.0", package = "staging-xcm-executor", default-features = false }
+xcm-runtime-apis = { version = "0.19.0", default-features = false }
 
 [workspace]
 resolver = "2"

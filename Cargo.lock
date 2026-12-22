@@ -1061,7 +1061,18 @@ version = "16.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d532b8e9bc2f4d2e2aa50ec786042e62d8edbaaf547797d1377ebb1ca2e53a55"
 dependencies = [
- "hash-db",
+ "hash-db 0.16.0",
+ "log",
+ "parity-scale-codec",
+]
+
+[[package]]
+name = "binary-merkle-tree"
+version = "17.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6a45fe65b4a8b20b670e84df5025dcae52e2bebd67ba8599105b796ccb99f295"
+dependencies = [
+ "hash-db 0.17.0",
  "log",
  "parity-scale-codec",
 ]
@@ -1221,9 +1232,9 @@ dependencies = [
 
 [[package]]
 name = "bounded-collections"
-version = "0.3.2"
+version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dee8eddd066a8825ec5570528e6880471210fd5d88cb6abbe1cfdd51ca249c33"
+checksum = "9925fbf573449ebca0338fb4fb2b674a2955455769ced4ca1b79bc79eafc47c9"
 dependencies = [
  "jam-codec",
  "log",
@@ -1234,14 +1245,14 @@ dependencies = [
 
 [[package]]
 name = "bp-xcm-bridge-hub-router"
-version = "0.27.0"
+version = "0.28.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "598c61a2b46bdcbf295d7b068476bffcfd5a6a7e53e290966586bdbad34999bc"
+checksum = "7b62ee90276e23aaa6624fd79f21e1474ba195a407a97015de316f996d154cd3"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
 ]
 
@@ -1293,9 +1304,9 @@ dependencies = [
 
 [[package]]
 name = "bulletin-pallets-common"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "863fe6e776687ad89f0c3efe4405226b21a32a3a08418041238b57c1f2990ade"
+checksum = "56402671cf338d7a52b23c21c9e6ea82a53278c8ef7749e00d0f02aca21df6d0"
 dependencies = [
  "pallet-utility",
  "parity-scale-codec",
@@ -1354,22 +1365,22 @@ dependencies = [
  "serde",
  "serde_json",
  "smallvec",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-block-builder",
  "sp-consensus-aura",
- "sp-core 44.0.0",
- "sp-genesis-builder 0.26.0",
+ "sp-core 45.0.0",
+ "sp-genesis-builder 0.27.0",
  "sp-hop",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
  "sp-keyring",
  "sp-offchain",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-storage 25.0.0",
  "sp-transaction-pool",
  "sp-transaction-storage-proof",
- "sp-version 48.0.0",
+ "sp-version 49.0.0",
  "staging-parachain-info",
  "staging-xcm",
  "staging-xcm-builder",
@@ -1427,15 +1438,15 @@ dependencies = [
 
 [[package]]
 name = "bulletin-transaction-storage-primitives"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dca4cc4a313c48d83504655b24365f5dc9dbee23609977794f397f57581e8cc6"
+checksum = "ab68037ab4efc0a16396c84521f7d43b0963ce3647f40f4cd33ba5ae7f7cf2fd"
 dependencies = [
  "cid",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-transaction-storage-proof",
  "tracing",
 ]
@@ -1763,18 +1774,19 @@ checksum = "2f421161cb492475f1661ddc9815a745a1c894592070661180fdec3d4872e9c3"
 
 [[package]]
 name = "const_format"
-version = "0.2.35"
+version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7faa7469a93a566e9ccc1c73fe783b4a65c274c5ace346038dca9c39fe0030ad"
+checksum = "a3decb4d6965448659923544a634a0571ba44cede4e11ef15a5a317126840454"
 dependencies = [
  "const_format_proc_macros",
+ "konst",
 ]
 
 [[package]]
 name = "const_format_proc_macros"
-version = "0.2.34"
+version = "0.2.37"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d57c2eccfb16dbac1f4e61e206105db5820c9d26c3c472bc17c774259ef7744"
+checksum = "941b570269a642506f08cb5b688c04bfa6cfd41a26f8bcdc49db8fd00c0ab659"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2149,9 +2161,9 @@ dependencies = [
 
 [[package]]
 name = "cumulus-pallet-aura-ext"
-version = "0.33.0"
+version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "034550ca04934aac5558f5a2635bc17ee8317a0392174869a28c1ab29994e1b4"
+checksum = "2b9bf6f322fcdef613052946151637eb5b48124ca5b9f143c66ef83fd55addba"
 dependencies = [
  "cumulus-pallet-parachain-system",
  "cumulus-primitives-core",
@@ -2162,16 +2174,16 @@ dependencies = [
  "pallet-timestamp",
  "parity-scale-codec",
  "scale-info",
- "sp-application-crypto 50.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-consensus-aura",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "cumulus-pallet-parachain-system"
-version = "0.33.0"
+version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ce1812a1edf1c3b857464f97471320e29885aed8c8589628a8b98112ad642467"
+checksum = "6f7148c2e4a6e05a7698019ff30ea71a522090fd032f01348c0bd6153dd532ef"
 dependencies = [
  "array-bytes 6.2.3",
  "bytes",
@@ -2179,13 +2191,14 @@ dependencies = [
  "cumulus-primitives-core",
  "cumulus-primitives-parachain-inherent",
  "cumulus-primitives-proof-size-hostfunction",
+ "cumulus-primitives-spec-messaging",
  "derive-where",
  "docify",
  "environmental",
  "frame-benchmarking",
  "frame-support",
  "frame-system",
- "hashbrown 0.15.5",
+ "hashbrown 0.17.1",
  "impl-trait-for-tuples",
  "log",
  "pallet-message-queue",
@@ -2194,21 +2207,21 @@ dependencies = [
  "polkadot-primitives",
  "polkadot-runtime-parachains",
  "scale-info",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-consensus-babe",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing",
- "sp-externalities 0.35.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
- "sp-state-machine 0.55.0",
+ "sp-externalities 0.36.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
+ "sp-state-machine 0.56.0",
  "sp-std",
- "sp-trie 48.0.0",
- "sp-version 48.0.0",
+ "sp-trie 49.0.0",
+ "sp-version 49.0.0",
  "staging-xcm",
  "staging-xcm-builder",
- "trie-db 0.32.0",
+ "trie-db 0.34.0",
 ]
 
 [[package]]
@@ -2217,7 +2230,7 @@ version = "0.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d919afb7cdf4722905ed70be154ca5007fdeb49df5d90518f046d270df6d33d4"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -2225,23 +2238,23 @@ dependencies = [
 
 [[package]]
 name = "cumulus-pallet-session-benchmarking"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b55b4232da56ebb931a828ffc0640b07b8c719ccfcf939906c7546bd69f32531"
+checksum = "80ced4f273a3644b23a812318697aebe0d966e9dc9ab0c75acbbec3f09c08c6a"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
  "frame-system",
  "pallet-session",
  "parity-scale-codec",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "cumulus-pallet-weight-reclaim"
-version = "0.13.0"
+version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3701e39fcd0a6ba59836761338687ab40da5cfe576901f183d3ff64b86d4b493"
+checksum = "67b493cba1b39a5916792e2e195eb3a4e95645ad85b9e3db798f12359b619fd5"
 dependencies = [
  "cumulus-primitives-storage-weight-reclaim",
  "derive-where",
@@ -2252,32 +2265,32 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
- "sp-trie 48.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
+ "sp-trie 49.0.0",
 ]
 
 [[package]]
 name = "cumulus-pallet-xcm"
-version = "0.29.0"
+version = "0.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f8b3225dc7dc94eb49bfca5101d7b69cbcc6cfe367e5c0555919b383ce7f4ff"
+checksum = "46850d44df0db571c1b1bfc74c34335954ef894db934e4193345aa2ca42322a3"
 dependencies = [
  "cumulus-primitives-core",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
 ]
 
 [[package]]
 name = "cumulus-pallet-xcmp-queue"
-version = "0.36.0"
+version = "0.37.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e165caf2dac491d5e839f2616761a972939bcbff8d873902529d89d98770b6f"
+checksum = "650196039f8d9023a162b9521c013fcc6282fe97e6b8ac549e82e7f3c2c7eff3"
 dependencies = [
  "approx",
  "bitflags 1.3.2",
@@ -2292,9 +2305,9 @@ dependencies = [
  "polkadot-runtime-common",
  "polkadot-runtime-parachains",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
  "staging-xcm-builder",
  "staging-xcm-executor",
@@ -2303,63 +2316,81 @@ dependencies = [
 
 [[package]]
 name = "cumulus-primitives-aura"
-version = "0.26.0"
+version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "821793ac3ba0bdfc081db488c7a9e4776635b711a971190c0a21a8131cd6c228"
+checksum = "7502675f0513b2a66f5f9883f68566e689158d4becfd6c451f2bbaf29e150e0f"
 dependencies = [
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-consensus-aura",
 ]
 
 [[package]]
 name = "cumulus-primitives-core"
-version = "0.28.0"
+version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "782159bdf0bd39cfd1e4c47ba5792304bb0336a526e7814741bafdb1b270fcf8"
+checksum = "b3780a68bc0cdfdeb31c5e1652d01833af86dcc408005d7597e38968700287c4"
 dependencies = [
+ "cumulus-primitives-spec-messaging",
  "parity-scale-codec",
  "polkadot-core-primitives",
  "polkadot-parachain-primitives",
  "polkadot-primitives",
  "scale-info",
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
- "sp-trie 48.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
+ "sp-trie 49.0.0",
  "staging-xcm",
  "tracing",
 ]
 
 [[package]]
 name = "cumulus-primitives-parachain-inherent"
-version = "0.28.0"
+version = "0.29.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7ec60a4432b411fdb649357000e09776e3ff2db92aedba004b69645b0b0408d0"
+checksum = "d882b593cf5028e941aa564861e10db6b2f440d0d6edc71bbd2ddb890df1b0ee"
 dependencies = [
  "async-trait",
  "cumulus-primitives-core",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-inherents 45.0.0",
- "sp-trie 48.0.0",
+ "sp-core 45.0.0",
+ "sp-inherents 46.0.0",
+ "sp-trie 49.0.0",
 ]
 
 [[package]]
 name = "cumulus-primitives-proof-size-hostfunction"
-version = "0.22.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8435f432d9f2d065d578cf5da920b02012352312ec22dab965ea87c4393cf90"
+checksum = "bcfbb0dfdc29e0a6231372039b14d317f12f73341d15a5e5869da00bc5fae4fe"
 dependencies = [
- "sp-externalities 0.35.0",
- "sp-runtime-interface 38.0.0",
- "sp-trie 48.0.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
+ "sp-runtime-interface 39.0.0",
+ "sp-trie 49.0.0",
+]
+
+[[package]]
+name = "cumulus-primitives-spec-messaging"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0e24fd35083462a294bbb425fb3e92771d3bcb8beec50b4c8d231b0b18d4fe43"
+dependencies = [
+ "parity-scale-codec",
+ "polkadot-ckb-merkle-mountain-range",
+ "polkadot-core-primitives",
+ "polkadot-parachain-primitives",
+ "polkadot-primitives",
+ "scale-info",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "cumulus-primitives-storage-weight-reclaim"
-version = "22.0.0"
+version = "23.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a8a00b38664aebc2db730eaa9ecb0e1efb11f7d100c1fcd99418402e03f336c"
+checksum = "20a32f43df254c2a0b0283e5ac9c4ab21b717f6c91d7da84a2a4f14b06c4d514"
 dependencies = [
  "cumulus-primitives-core",
  "cumulus-primitives-proof-size-hostfunction",
@@ -2370,9 +2401,9 @@ dependencies = [
 
 [[package]]
 name = "cumulus-primitives-utility"
-version = "0.36.0"
+version = "0.37.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d86aa8c89c3d09cee15e7911a9725cd2dbfce38fdfb59f8a93440d3f344530b"
+checksum = "78d19250825c088152016d403cbfd6b82451bf750a9825ad83912f1ec1ec1dc0"
 dependencies = [
  "cumulus-primitives-core",
  "frame-support",
@@ -2380,7 +2411,7 @@ dependencies = [
  "pallet-asset-conversion",
  "parity-scale-codec",
  "polkadot-runtime-common",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
  "staging-xcm-builder",
  "staging-xcm-executor",
@@ -2388,20 +2419,20 @@ dependencies = [
 
 [[package]]
 name = "cumulus-test-relay-sproof-builder"
-version = "0.29.0"
+version = "0.30.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3016666f8a2fcde8a602c782c4077a560f8a6a0a6eabffc69dce3e4e9df7d726"
+checksum = "4232ccbac76e4ae7377c80a506550c19c1e37ab30a4985eee6c22d68e8117ba9"
 dependencies = [
  "cumulus-primitives-core",
  "parity-scale-codec",
  "polkadot-primitives",
  "sp-consensus-babe",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
  "sp-keyring",
- "sp-runtime 50.0.0",
- "sp-state-machine 0.55.0",
- "sp-trie 48.0.0",
+ "sp-runtime 51.0.0",
+ "sp-state-machine 0.56.0",
+ "sp-trie 49.0.0",
 ]
 
 [[package]]
@@ -3332,13 +3363,13 @@ dependencies = [
 
 [[package]]
 name = "fp-coretime"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73d4228d9604c6c394c23a9d1f8e374f62399e989339cec672cd43557738dcd7"
+checksum = "59072692ee666a1c5700fab5d2a7761211fe0c90c6e3d54000dbaa968f430a49"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
 ]
 
@@ -3350,9 +3381,9 @@ checksum = "28dd6caf6059519a65843af8fe2a3ae298b14b80179855aeb4adc2c1934ee619"
 
 [[package]]
 name = "frame-benchmarking"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "982bf33675f30f92494e529a4aa19b1f3e24d2bedef36a70ea448c9108d1e366"
+checksum = "01f31ff8457f74cc60fec2b88b6e9e10660b2b4759b0f7d0d2f4fbfa5c4dae11"
 dependencies = [
  "anyhow",
  "frame-support",
@@ -3364,12 +3395,12 @@ dependencies = [
  "paste",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
- "sp-runtime-interface 38.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
+ "sp-runtime-interface 39.0.0",
  "sp-storage 25.0.0",
  "static_assertions",
 ]
@@ -3396,7 +3427,7 @@ version = "16.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf0edd362309f88dcb58b03d95834b4d7b132c0235f25a06f4345bd8610768e3"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -3404,9 +3435,9 @@ dependencies = [
 
 [[package]]
 name = "frame-election-provider-support"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7e400d4d10097f462077f153ed267fb8270a3348973a788c61aa7844696cded2"
+checksum = "5c42d06b0dbb6d4f9d00e30b33fdfa5d8d0579cb14eb4cc40ff8405125da0a9e"
 dependencies = [
  "frame-election-provider-solution-type",
  "frame-support",
@@ -3414,16 +3445,16 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-npos-elections",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "frame-executive"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8f2ef99e52edf9eb612106ded2836c9252359f6dd580eb4cd8d417a0f8c1eeae"
+checksum = "dc605d016069d39a551f37c16be3e9ac730c9da4725ef64e556388487155c3e5"
 dependencies = [
  "aquamarine",
  "frame-support",
@@ -3432,9 +3463,9 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-tracing",
 ]
 
@@ -3452,9 +3483,9 @@ dependencies = [
 
 [[package]]
 name = "frame-metadata-hash-extension"
-version = "0.18.0"
+version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1254a7598fb10f60a78ef5e584890c8e03a4bf561acb21eac271c3ba97d2c43"
+checksum = "91cc99051e359547ca3008f5c7da75fba7f0252303535afbbd3f04bc0c73f38d"
 dependencies = [
  "array-bytes 6.2.3",
  "const-hex",
@@ -3464,18 +3495,18 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "frame-support"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8926048f4c061d68be03159d9c3314f38b802bc9f656e98ec087a447931424e4"
+checksum = "7e3cf04c25db43e51a1ad24df0128c45f201d864bbb93080dce9984442361a9c"
 dependencies = [
  "aquamarine",
  "array-bytes 6.2.3",
- "binary-merkle-tree",
+ "binary-merkle-tree 17.0.0",
  "bitflags 1.3.2",
  "derive-where",
  "docify",
@@ -3486,35 +3517,37 @@ dependencies = [
  "k256",
  "log",
  "macro_magic",
+ "once_cell",
  "parity-scale-codec",
  "paste",
  "scale-info",
  "serde",
  "serde_json",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing-proc-macro",
  "sp-debug-derive",
- "sp-genesis-builder 0.26.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
+ "sp-genesis-builder 0.27.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
  "sp-metadata-ir",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
- "sp-state-machine 0.55.0",
+ "sp-state-machine 0.56.0",
  "sp-std",
  "sp-tracing",
- "sp-trie 48.0.0",
+ "sp-trie 49.0.0",
  "sp-weights 37.1.0",
  "tt-call",
+ "typeid",
 ]
 
 [[package]]
 name = "frame-support-procedural"
-version = "42.0.0"
+version = "42.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2dcdec731380c023b7456db82a63879252492b4ce27b277a87338076574cf0d"
+checksum = "19bc4338d324d06fa932810eeb9166b4cd189b02e9f29dd872c5e8c2eae65563"
 dependencies = [
  "Inflector",
  "derive-syn-parse",
@@ -3537,7 +3570,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "81a088fd6fda5f53ff0c17fc7551ce8bd0ead14ba742228443c8196296a7369b"
 dependencies = [
  "frame-support-procedural-tools-derive",
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -3556,9 +3589,9 @@ dependencies = [
 
 [[package]]
 name = "frame-system"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "102361c0c92e1b50b92574b21e60ae2de2ac8995bcae643995dcc5a5d1741949"
+checksum = "a621a333a2320acffaf0247a0076b1b033e925ed115e2f11a268d79d13643a92"
 dependencies = [
  "cfg-if",
  "docify",
@@ -3567,49 +3600,49 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
- "sp-version 48.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
+ "sp-version 49.0.0",
  "sp-weights 37.1.0",
 ]
 
 [[package]]
 name = "frame-system-benchmarking"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fdcbad3795d19ba94427cc93233191982e8ea4c606fdcf4f83cbf8c2719cfb02"
+checksum = "fd946454acd2bc26330e543c5bcc4a01971c1f16ccafd21abab05e1c857379d0"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "frame-system-rpc-runtime-api"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a08e3fa1c42e1e16786aded9d7b3f112626873ae472b460352e7f258bbe69590"
+checksum = "f99e460b4d347a8205adf0c41aa79f65062aca96c5c1838f71d0767135e418c5"
 dependencies = [
  "docify",
  "parity-scale-codec",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
 ]
 
 [[package]]
 name = "frame-try-runtime"
-version = "0.56.0"
+version = "0.57.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f71e4bbbafb8f4f0f033622f53fcb8afa967fb54fb18bd3a6f0ad8f0e20cee2f"
+checksum = "5296978b8769ad38381824abaad284f8330afff0b342581dfbd9611ebba42854"
 dependencies = [
  "frame-support",
  "parity-scale-codec",
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -3931,6 +3964,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8e7d7786361d7425ae2fe4f9e407eb0efaa0840f5212d109cc018c40c35c6ab4"
 
 [[package]]
+name = "hash-db"
+version = "0.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b8f310bc3dffea73a56cd6d9e0cf9dab130e6f117d47903f382b962eb96886da"
+
+[[package]]
 name = "hash256-std-hasher"
 version = "0.15.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3983,6 +4022,8 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
 dependencies = [
  "allocator-api2",
+ "equivalent",
+ "foldhash 0.2.0",
 ]
 
 [[package]]
@@ -4827,7 +4868,7 @@ version = "0.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "319af585c4c8a6b5552a52b7787a1ab3e4d59df7614190b1f85b9b842488789d"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -5070,7 +5111,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1e64afffb9cb9c20c75cfe74259094c7262c4c812010f3a8651f8a5323d8fbfe"
 dependencies = [
  "heck 0.5.0",
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -5186,6 +5227,21 @@ dependencies = [
  "primitive-types",
  "tiny-keccak",
 ]
+
+[[package]]
+name = "konst"
+version = "0.2.20"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "128133ed7824fcd73d6e7b17957c5eb7bacb885649bd8c69708b2331a10bcefb"
+dependencies = [
+ "konst_macro_rules",
+]
+
+[[package]]
+name = "konst_macro_rules"
+version = "0.2.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a4933f3f57a8e9d9da04db23fb153356ecaf00cbd14aee46279c33dc80925c37"
 
 [[package]]
 name = "kube"
@@ -6114,7 +6170,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7e300c54e3239a86f9c61cc63ab0f03862eb40b1c6e065dc6fd6ceaeff6da93d"
 dependencies = [
  "foldhash 0.1.5",
- "hash-db",
+ "hash-db 0.16.0",
+ "hashbrown 0.15.5",
+]
+
+[[package]]
+name = "memory-db"
+version = "0.35.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "69736002c0e8dab5d44bcdc06144ebc0160ac56316eb6546670de562d4e02b93"
+dependencies = [
+ "foldhash 0.2.0",
+ "hash-db 0.17.0",
  "hashbrown 0.15.5",
 ]
 
@@ -6342,7 +6409,7 @@ version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f932556f78452e5604cef711349d337ec081a9aa3c96e67b3127c8f5df05d550"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -6743,9 +6810,9 @@ dependencies = [
 
 [[package]]
 name = "pallet-accumulate-and-forward"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c98444adcae5e45cee67eec03664590d3c2a19e32cee7c0155f3fd08d582f3bf"
+checksum = "3549946f326c4875ebff094b1004a6c5919f4463410e2ce7ce40e9723b331721"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -6753,14 +6820,14 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-asset-conversion"
-version = "34.0.0"
+version = "35.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c679a545311bf04c7fcab4d2be913b9866fb5e092defce1506fe7bec7d808c1c"
+checksum = "a353bd0cc583a92af1ca36a4a0737ebc1d8a75ae3a96d576d05b8abbfaacccab"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -6768,33 +6835,33 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-asset-rate"
-version = "30.0.0"
+version = "31.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22b1bc3444a3dfa8f68b0246a92586e4ca7f8b08350218ec9e1d6e38bf94f4db"
+checksum = "d7892a7f6e71fbe511b7ff4d03801e59aa81319e98cab133b2cc8bc74e5fd0f7"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-assets"
-version = "55.0.0"
+version = "56.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cab36c3236feaa371796d6f7761663ecf95a00179d4eedfc59abe18b13d5994c"
+checksum = "469e3dc0064d45b539d07a1e53a495670da3b0ded81f5f298e7051c9f8ead4d3"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -6803,15 +6870,15 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-aura"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "decd6f23d9c32d907be93c97516c78247658bd0d8d23b4a8b8473c20bac87b2d"
+checksum = "08fc5044bc8f632af9c9b28bc587f0d292fb6c01d242768d3a8863097d885119"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -6819,46 +6886,46 @@ dependencies = [
  "pallet-timestamp",
  "parity-scale-codec",
  "scale-info",
- "sp-application-crypto 50.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-consensus-aura",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-authority-discovery"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "da7e5ea00f56ebb426d7e98756c2ee04aa3b2bc5115513dfd0a255bb43306e4c"
+checksum = "6475c53bbde8989e897ce3f727b5aa80772480626238b82fc15a8033c48a9398"
 dependencies = [
  "frame-support",
  "frame-system",
  "pallet-session",
  "parity-scale-codec",
  "scale-info",
- "sp-application-crypto 50.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-authority-discovery",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-authorship"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65cfc045c95aeaa00cfb95041197f7de9b20aed6d5c19cb4b0dd4389d82110c8"
+checksum = "73ad7508de763e5e429b1b08fd8451f3b0f6132853e82e508596bbbc8f71778c"
 dependencies = [
  "frame-support",
  "frame-system",
  "impl-trait-for-tuples",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-babe"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "028b15c83965817bacf47a7b8d3bc14b219ab25703a56e9ea3162e9733459810"
+checksum = "6756c91cb48ae90b79dcf2d814ad791eb68dc5f396ef49418850e8d639a5970a"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -6869,20 +6936,20 @@ dependencies = [
  "pallet-timestamp",
  "parity-scale-codec",
  "scale-info",
- "sp-application-crypto 50.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-consensus-babe",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-staking",
 ]
 
 [[package]]
 name = "pallet-balances"
-version = "52.0.0"
+version = "53.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9823d033ba2311e76406919520ed3d113f7d1e03c884096c0a4676d76b66f34f"
+checksum = "859cadd64a06d7dc19d6b306797926bb91b2b4f12de21d8cc92e50a8c31eabae"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -6891,15 +6958,15 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-broker"
-version = "0.31.0"
+version = "0.32.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ffb800ce22e3c50442b64ba8534eec21fd2fb9b1a77a4a6f1440f2faa2fcebfd"
+checksum = "4612510429a01e9b6a56dec4f5f4999aaebe893875ea1f674bb4691812d23589"
 dependencies = [
  "fp-coretime",
  "frame-benchmarking",
@@ -6908,17 +6975,17 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-bulletin-data-renewal"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b07f91b4b8d03943824e71e45cde751ef2ae8804e34c586b8042ad13c6544e19"
+checksum = "30c8f415b793a4101e236b2acc40922366f3ad72fefc7b4094e454f416c78593"
 dependencies = [
  "array-bytes 6.2.3",
  "bulletin-transaction-storage-primitives",
@@ -6931,28 +6998,23 @@ dependencies = [
 
 [[package]]
 name = "pallet-bulletin-hop-promotion"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "50b5844b5b67db4ad1e5b9e37bc2b1a594e0e3c936fd122e279e2a5ebdb67678"
+checksum = "04a076942f56f6a0eecd8a5a18a51c36c12cf7f48c7f9b192b3a6660de7fa7b0"
 dependencies = [
  "bulletin-transaction-storage-primitives",
- "frame-support",
- "frame-system",
  "pallet-bulletin-transaction-storage",
  "pallet-timestamp",
  "parity-scale-codec",
  "polkadot-sdk-frame",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
 ]
 
 [[package]]
 name = "pallet-bulletin-transaction-storage"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "90cc8a317d71a70e66f7189fafd27e4f8acae4634835db0eb4819edba04c242e"
+checksum = "24b6117b3d00f820e1fcfb526c77e5abcb7542b2835ad352b735b17867cf9da5"
 dependencies = [
  "array-bytes 6.2.3",
  "bulletin-transaction-storage-primitives",
@@ -6967,21 +7029,21 @@ dependencies = [
 
 [[package]]
 name = "pallet-bulletin-transaction-storage-runtime-api"
-version = "0.15.0"
+version = "0.16.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "66f73f8f8826ff4b5e7d7cc0479385916e7f14d2bd7bfccb27ec14a14be972a1"
+checksum = "062811c3a30e8eb4f2808a6ec1f9620a4ca0827d433e0ff3fc9ee63eee21ff2d"
 dependencies = [
  "bulletin-transaction-storage-primitives",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
 ]
 
 [[package]]
 name = "pallet-collator-selection"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7fb4d6f509ac43ae28985fd731111efe357deb3bfdc26d23c00e81d1248c5ad7"
+checksum = "fc3126a5f61aa5f42fb4861705d0853f80c6a1d22fa0d0a583a7f50d5876fc4f"
 dependencies = [
  "cumulus-pallet-session-benchmarking",
  "frame-benchmarking",
@@ -6994,15 +7056,15 @@ dependencies = [
  "parity-scale-codec",
  "rand 0.8.8",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
 ]
 
 [[package]]
 name = "pallet-election-provider-multi-phase"
-version = "53.0.0"
+version = "54.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c2561d6a892f1dc94fb101c6d72f17a841e31b819b9747ac32f32d15b8535ca"
+checksum = "2379db05e475dce985f7adec3992c5198ef4154c5826c8d337beae6de944f27c"
 dependencies = [
  "frame-benchmarking",
  "frame-election-provider-support",
@@ -7013,19 +7075,19 @@ dependencies = [
  "rand 0.8.8",
  "scale-info",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing",
- "sp-io 50.0.0",
+ "sp-io 51.0.0",
  "sp-npos-elections",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "strum 0.26.3",
 ]
 
 [[package]]
 name = "pallet-fast-unstake"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "538e34a5c1aa74383689992cf295ee25505a9a46ec797bfa0d1f2db42f43f17f"
+checksum = "c3f92be0880ef65bd58e516320bd949f799a9494aeff9f373fdefe00ecb8df92"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7035,16 +7097,16 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
 ]
 
 [[package]]
 name = "pallet-identity"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c9fd12dbe838228e9b3e99efb388df813fab473eabb30a73a296f493f6dec60b"
+checksum = "43a3c40dc01ea1f6abb9b77c3f5e84d735de28142f8a7fcd45a93b2bc99fbe32"
 dependencies = [
  "enumflags2",
  "frame-benchmarking",
@@ -7053,15 +7115,15 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-message-queue"
-version = "54.0.0"
+version = "55.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9d09ccdf4d187033a8f42fc6626d3806377ca166e1fc3c4c575ed6a71ef4e0d6"
+checksum = "16734e0ec490a878068970e3efceab4494f5b4ea0c8b60906c3cd7b07bae5615"
 dependencies = [
  "environmental",
  "frame-benchmarking",
@@ -7071,17 +7133,17 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
 ]
 
 [[package]]
 name = "pallet-migrations"
-version = "21.0.0"
+version = "22.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5baeb307003d2b1f11464e246eb5d9725ec7f0b2bd45855a8c85c8063a024c23"
+checksum = "513c553ff0e57d816350c42d087953f886217ef08e728b4dc04485b2bfbabd07"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7092,17 +7154,17 @@ dependencies = [
  "parity-scale-codec",
  "polkadot-sdk-frame",
  "scale-info",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-mmr"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "adc45cf0b87ce2e34f54ec2afbb51c7b5acf4f28175631bdad6552c4dd9b979f"
+checksum = "0202e8d59aea59e52144b69721da59a3228da788b682cbdf993bbb62894cd822"
 dependencies = [
  "log",
  "parity-scale-codec",
@@ -7113,9 +7175,9 @@ dependencies = [
 
 [[package]]
 name = "pallet-multi-asset-bounties"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "011350cb002c0d5214393426828594f335cb3f25cbe94d71110c325a22c99908"
+checksum = "93176354c79598a3aab2355cca37fe2e233c5c1d3922a69c0293416e29866bea"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7124,16 +7186,16 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-session"
-version = "51.0.0"
+version = "52.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ebc7a0b56b3ec5dc2961b82957e33174e47a880131850b7f15a09ac3f307fa33"
+checksum = "0ba969171b514f81b112df8f921263a954112bd097ad23a08478751ce90441fb"
 dependencies = [
  "frame-support",
  "frame-system",
@@ -7143,20 +7205,20 @@ dependencies = [
  "pallet-timestamp",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-staking",
- "sp-state-machine 0.55.0",
- "sp-trie 48.0.0",
+ "sp-state-machine 0.56.0",
+ "sp-trie 49.0.0",
 ]
 
 [[package]]
 name = "pallet-session-benchmarking"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e0dcd8abe736b9f98ee5c9e190ff33c10c0db0f709c52cf7bd4d8ef2ce8603f4"
+checksum = "a8c9b4605ddedc714205669bdfa51dc25674837a673c891c060e54510212c891"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7165,28 +7227,28 @@ dependencies = [
  "pallet-staking",
  "parity-scale-codec",
  "rand 0.8.8",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
 ]
 
 [[package]]
 name = "pallet-skip-feeless-payment"
-version = "25.0.0"
+version = "26.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7af7b53c9f6f2c7a6a63dc23a5a4eaae2c80d6824237b6bce3e9de66845db82c"
+checksum = "c901d20002b09c90f54ee7dc99f7f5678dae2159b0159f49243beea0dd315733"
 dependencies = [
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-staking"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "30cfcd2090554e770deb882e9d63eb72d7b62bed180d1b9afa3d2768b638544f"
+checksum = "1a143293d769dc957d23cd14729595bd9be48c68ce5f6896b184c724504c5c28"
 dependencies = [
  "frame-benchmarking",
  "frame-election-provider-support",
@@ -7199,9 +7261,9 @@ dependencies = [
  "rand_chacha 0.3.1",
  "scale-info",
  "serde",
- "sp-application-crypto 50.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-application-crypto 51.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
 ]
 
@@ -7217,9 +7279,9 @@ dependencies = [
 
 [[package]]
 name = "pallet-sudo"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64a29d367af760dc79fd8b989e80202a1e341c6833cb39d425567f9556d5c2a5"
+checksum = "e136150429dda262ef48f010251c19412f5c33118430300eebfac14a156891c7"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7227,15 +7289,15 @@ dependencies = [
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-timestamp"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "634490037a06189d20e271f8e65200c3676577a41cab530312a6d9d2185f827c"
+checksum = "37718720a62648945f99836af840d42b4a772d673d516c5483689ad07294a805"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7244,17 +7306,17 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
  "sp-storage 25.0.0",
  "sp-timestamp",
 ]
 
 [[package]]
 name = "pallet-transaction-payment"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ca6955f3bd0343cd079a734622c3acf2dc8d1716672bdfa61fc131f5260f4153"
+checksum = "46c43dba0ef946faf4186aece8577a440cca391bd67251f9f47bd9a52da3f8c5"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7263,28 +7325,28 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-transaction-payment-rpc-runtime-api"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72957416bcebf0122037c96066e85c0039f06122a3c5db65bc28fad10658e08c"
+checksum = "8aad95882d4c72f8a99f2d16bd4b2ef07a85a7405faded10292d7278c471ee12"
 dependencies = [
  "pallet-transaction-payment",
  "parity-scale-codec",
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
 ]
 
 [[package]]
 name = "pallet-treasury"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9fe8a9842d837d4eb7fabcde82fd08b755ddb6110fe38e659ed11801d0562182"
+checksum = "aba1b79fce5569558c7fcc4eb2969680bcf9eab3cfdf5f1fbe20b4a887e76d3f"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7296,31 +7358,31 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-utility"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eebf624fd696c3aea2b9aaf9fad9004eefd202e07f28f9daed94786315029b03"
+checksum = "53ca65e234a958b8e444ae87bfb84965347c39cbc5f2bfae2bcab36fc0a5eef9"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-vesting"
-version = "51.0.0"
+version = "52.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c1ba05bcc4dae52213f889276bef1ac6f3e4a1f1fcef1c75a43ab6fa6d11db18"
+checksum = "87ea4bae6fede0b3cde1086dc95dedaf952b3242a3285179f7bce62590054524"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
@@ -7328,14 +7390,14 @@ dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "pallet-xcm"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "40238bfd2f81b492b6aee78a8d3ed249ab4ea5ddb48914442ba3e8e9132317b9"
+checksum = "3ce65d8ca5dd8fe997b243b7863fba6b7bbed96c47f081240e57f1b049f1767f"
 dependencies = [
  "bounded-collections",
  "frame-benchmarking",
@@ -7346,9 +7408,9 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
  "staging-xcm-builder",
  "staging-xcm-executor",
@@ -7358,17 +7420,17 @@ dependencies = [
 
 [[package]]
 name = "pallet-xcm-benchmarks"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b074fb43123951abaa599881c4ab1c819281f596e1c6901437c2105382caf00e"
+checksum = "3a1c87cfc9c6435ee422513292ae98050c2a1d48b0faaf75c642f2917be3b9ba"
 dependencies = [
  "frame-benchmarking",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "staging-xcm",
  "staging-xcm-builder",
  "staging-xcm-executor",
@@ -7376,9 +7438,9 @@ dependencies = [
 
 [[package]]
 name = "parachains-common"
-version = "40.0.0"
+version = "41.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "280049afb1ac28ebed1b5b5961927a5e7dd0d7b69e84a7bf93c50bf16dbf2be7"
+checksum = "fa2964be6f75b7bac3b59e4b79b0d192e93de34af8754a15ac11dfcb1d6a359c"
 dependencies = [
  "cumulus-primitives-core",
  "cumulus-primitives-utility",
@@ -7401,9 +7463,9 @@ dependencies = [
  "scale-info",
  "sp-authority-discovery",
  "sp-consensus-aura",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "staging-parachain-info",
  "staging-xcm",
  "staging-xcm-executor",
@@ -7412,20 +7474,20 @@ dependencies = [
 
 [[package]]
 name = "parachains-common-types"
-version = "0.6.0"
+version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "31f88d06d57b7708c9c5fd4f923e856727288da569db57bb239badeec4dff328"
+checksum = "54fc4476480da97b454709d0e44b35fccedd28310f94d7f9063cddf450046723"
 dependencies = [
  "sp-consensus-aura",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "parachains-runtimes-test-utils"
-version = "41.0.0"
+version = "42.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6b9f83e190e0bcbc08f73c74567a6d010a8012ce15d698cf5d1405e9c9e83947"
+checksum = "8b931e46e6c54539493cfc7ce414200c1f83b33b3b59a01af928830e78c99d0f"
 dependencies = [
  "cumulus-pallet-parachain-system",
  "cumulus-pallet-xcmp-queue",
@@ -7443,9 +7505,9 @@ dependencies = [
  "parity-scale-codec",
  "polkadot-parachain-primitives",
  "sp-consensus-aura",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-tracing",
  "staging-parachain-info",
  "staging-xcm",
@@ -7455,9 +7517,9 @@ dependencies = [
 
 [[package]]
 name = "parity-scale-codec"
-version = "3.7.5"
+version = "3.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "799781ae679d79a948e13d4824a40970bfa500058d245760dd857301059810fa"
+checksum = "2a15486ac3b3e700d322ae8528a4f2da4e15f21e4db68ecc2ad7b7978eeba432"
 dependencies = [
  "arrayvec 0.7.8",
  "bitvec",
@@ -7472,11 +7534,11 @@ dependencies = [
 
 [[package]]
 name = "parity-scale-codec-derive"
-version = "3.7.5"
+version = "3.8.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "34b4653168b563151153c9e4c08ebed57fb8262bebfa79711552fa983c623e7a"
+checksum = "21235ed2021b62c17968d8504a222be274eef05c4fcbed33c3fc19327f928b12"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -7748,21 +7810,21 @@ dependencies = [
 
 [[package]]
 name = "polkadot-core-primitives"
-version = "26.0.0"
+version = "27.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "53750a73f3bc2cf081cdb8da62f429e1fea1e1403d255155b3dce3db66be2d39"
+checksum = "a7975f2498dc7b8ab1ea5942be33b142c93dfe2acef1b013c946cbbfc7e719bd"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "polkadot-parachain-primitives"
-version = "25.0.0"
+version = "26.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9a23dbdab980b70f21f8774d982e39ca12a521ac5b155769379fdf8f9e44acc8"
+checksum = "25ba50dc5337299a7f9c8c298caf3c5034f2bb21965ad18d492c40b856a2a53f"
 dependencies = [
  "array-bytes 6.2.3",
  "bounded-collections",
@@ -7771,16 +7833,16 @@ dependencies = [
  "polkadot-core-primitives",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
 ]
 
 [[package]]
 name = "polkadot-primitives"
-version = "27.0.0"
+version = "28.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bd6e0e1412a8d32c47a20ca55a510724c4c18cae3a0bbec47490f907af1233b"
+checksum = "7141e49fac34f2bfd973b0d7ea5529e1e09cfd2e1a804187b0c2b01b53e4e803"
 dependencies = [
  "bitvec",
  "bounded-collections",
@@ -7791,16 +7853,16 @@ dependencies = [
  "polkadot-parachain-primitives",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-arithmetic 29.0.0",
  "sp-authority-discovery",
  "sp-consensus-slots",
- "sp-core 44.0.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
- "sp-keystore 0.50.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
+ "sp-keystore 0.51.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
  "sp-std",
  "thiserror 1.0.69",
@@ -7808,9 +7870,9 @@ dependencies = [
 
 [[package]]
 name = "polkadot-runtime-common"
-version = "35.0.0"
+version = "36.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d26569547afa844e0133ec6b8b5922b4985b40de463d60da1ca0e7519cd74ee"
+checksum = "027b9f0e88a4f04a124849aa278336a448e5262db28e2c897105524762988ef7"
 dependencies = [
  "bitvec",
  "frame-benchmarking",
@@ -7843,13 +7905,13 @@ dependencies = [
  "scale-info",
  "serde",
  "slot-range-helper",
- "sp-api 45.0.0",
- "sp-core 44.0.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
  "sp-keyring",
  "sp-npos-elections",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-staking",
  "staging-xcm",
@@ -7860,9 +7922,9 @@ dependencies = [
 
 [[package]]
 name = "polkadot-runtime-metrics"
-version = "31.0.0"
+version = "32.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f65e7b6e0a58f27993cbbfe906753765c0932fb1048e829715fc0d145d2bb013"
+checksum = "d02a0c8c301ce16c54c368ce8ed02ea4ec5cfe5ff6630ccc0dbd7c026cd3ce0c"
 dependencies = [
  "bs58",
  "frame-benchmarking",
@@ -7873,9 +7935,9 @@ dependencies = [
 
 [[package]]
 name = "polkadot-runtime-parachains"
-version = "31.0.0"
+version = "32.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bdfeb431e5083c4e1c6f668be82985b39b65d6e40e9d6c4b8fca6d95933d00a"
+checksum = "3c5342fb583d06b3d2e27330ce3678f6eeb8d73ff648fccf6ec031bb154fe46a"
 dependencies = [
  "bitflags 1.3.2",
  "bitvec",
@@ -7905,14 +7967,14 @@ dependencies = [
  "rand_chacha 0.3.1",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
- "sp-keystore 0.50.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
+ "sp-keystore 0.51.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-staking",
  "sp-std",
@@ -7923,9 +7985,9 @@ dependencies = [
 
 [[package]]
 name = "polkadot-sdk-frame"
-version = "0.20.0"
+version = "0.21.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1b20cacc2c47db545ef38ccacbb0b6248ca924d3598068a4af869b224767250"
+checksum = "0e0f0415607816d9dd357041f81ed8e6d7b2473f3196bf2e5e038542d3a1ddf2"
 dependencies = [
  "docify",
  "frame-benchmarking",
@@ -7939,22 +8001,22 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-arithmetic 29.0.0",
  "sp-block-builder",
  "sp-consensus-aura",
  "sp-consensus-grandpa",
- "sp-core 44.0.0",
- "sp-genesis-builder 0.26.0",
- "sp-inherents 45.0.0",
- "sp-io 50.0.0",
+ "sp-core 45.0.0",
+ "sp-genesis-builder 0.27.0",
+ "sp-inherents 46.0.0",
+ "sp-io 51.0.0",
  "sp-keyring",
  "sp-offchain",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-session",
  "sp-storage 25.0.0",
  "sp-transaction-pool",
- "sp-version 48.0.0",
+ "sp-version 49.0.0",
 ]
 
 [[package]]
@@ -8315,11 +8377,11 @@ dependencies = [
 
 [[package]]
 name = "proc-macro-crate"
-version = "3.4.0"
+version = "3.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "219cb19e96be00ab2e37d6e299658a0cfa83e52429179969b0f0121b4ac46983"
+checksum = "e67ba7e9b2b56446f1d419b1d807906278ffa1a658a8a5d8a39dcb1f5a78614f"
 dependencies = [
- "toml_edit 0.23.10+spec-1.0.0",
+ "toml_edit 0.25.22+spec-1.1.0",
 ]
 
 [[package]]
@@ -8669,9 +8731,9 @@ dependencies = [
 
 [[package]]
 name = "quote"
-version = "1.0.44"
+version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "21b2ebcf727b7760c461f091f9f0f539b77b8e87f2fd88131e7f1b433b3cece4"
+checksum = "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001"
 dependencies = [
  "proc-macro2",
 ]
@@ -8910,14 +8972,14 @@ checksum = "a96887878f22d7bad8a3b6dc5b7440e0ada9a245242924394987b21cf2210a4c"
 
 [[package]]
 name = "registrar-primitives"
-version = "0.3.0"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1ae90004e7a252affd3f31a4cdbea60bd5d921e74ce897ea185079bf8e0cfd07"
+checksum = "6c6752a009414c39a964104d0391fecc0865fb49a0bcdaa1b4ead153e18edd0c"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -9275,12 +9337,12 @@ dependencies = [
 
 [[package]]
 name = "sc-allocator"
-version = "40.0.0"
+version = "41.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "023a489e679a09e7b65ffd942df4d3fd2014fcaecf0df1db20338fd46551c9df"
+checksum = "e06750172a43b620d4735505e1a1e6290d1f20093aced60ceb111ed10c16aae8"
 dependencies = [
  "log",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-wasm-interface",
  "thiserror 1.0.69",
 ]
@@ -9318,7 +9380,7 @@ version = "12.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b18cef11d2c69703e0d7c3528202ef4ed1cd2b47a6f063e9e17cad8255b1fa94"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -9377,24 +9439,24 @@ dependencies = [
 
 [[package]]
 name = "sc-executor"
-version = "0.52.0"
+version = "0.53.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e62c2c896867dc65844ac627fae665ba0b756eefaa294b6437e649668bbf4db"
+checksum = "48a70a3b669176f8c8cbe05be6cb8c3c0ccf217c461092418d14bd971e40f361"
 dependencies = [
  "parity-scale-codec",
  "parking_lot 0.12.5",
- "sc-executor-common 0.48.0",
- "sc-executor-polkavm 0.45.0",
- "sc-executor-wasmtime 0.48.0",
+ "sc-executor-common 0.49.0",
+ "sc-executor-polkavm 0.46.0",
+ "sc-executor-wasmtime 0.49.0",
  "schnellru",
- "sp-api 45.0.0",
- "sp-core 44.0.0",
- "sp-externalities 0.35.0",
- "sp-io 50.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
+ "sp-io 51.0.0",
  "sp-panic-handler",
- "sp-runtime-interface 38.0.0",
- "sp-trie 48.0.0",
- "sp-version 48.0.0",
+ "sp-runtime-interface 39.0.0",
+ "sp-trie 49.0.0",
+ "sp-version 49.0.0",
  "sp-wasm-interface",
  "tracing",
 ]
@@ -9415,12 +9477,12 @@ dependencies = [
 
 [[package]]
 name = "sc-executor-common"
-version = "0.48.0"
+version = "0.49.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0de16362a888586171e036956f050af6ff383ef370d1032fb0093fa27646799"
+checksum = "8a7cd0194007d2d387724f3b42ee6fbd4b75ebaec6f4246526fc1a1174b302bc"
 dependencies = [
  "polkavm 0.38.1",
- "sc-allocator 40.0.0",
+ "sc-allocator 41.0.0",
  "sp-maybe-compressed-blob",
  "sp-wasm-interface",
  "thiserror 1.0.69",
@@ -9442,14 +9504,14 @@ dependencies = [
 
 [[package]]
 name = "sc-executor-polkavm"
-version = "0.45.0"
+version = "0.46.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "171caf9692bd17087fb695cd7142da625f4c5554b8781a8ce71f9ca99d1a40d9"
+checksum = "0f6194dd4ed9a4cd9973fe38d017dd0ceb36382a120ea413a35385066298d0ff"
 dependencies = [
  "log",
  "polkavm 0.38.1",
- "sc-executor-common 0.48.0",
- "sp-runtime-interface 38.0.0",
+ "sc-executor-common 0.49.0",
+ "sp-runtime-interface 39.0.0",
  "sp-wasm-interface",
 ]
 
@@ -9472,17 +9534,17 @@ dependencies = [
 
 [[package]]
 name = "sc-executor-wasmtime"
-version = "0.48.0"
+version = "0.49.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff2eb4c1a759161f07f9580899dbac519f4116fb0127a65c05ae2c35b5fd4aec"
+checksum = "976a429b69710e1d445483ebce643cd9ed105f368bae1d0808a14f1692dd7299"
 dependencies = [
  "anyhow",
  "log",
  "parking_lot 0.12.5",
  "rustix",
- "sc-allocator 40.0.0",
- "sc-executor-common 0.48.0",
- "sp-runtime-interface 38.0.0",
+ "sc-allocator 41.0.0",
+ "sc-executor-common 0.49.0",
+ "sp-runtime-interface 39.0.0",
  "sp-wasm-interface",
  "wasmtime",
 ]
@@ -9687,7 +9749,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "17020f2d59baabf2ddcdc20a4e567f8210baf089b8a8d4785f5fd5e716f92038"
 dependencies = [
  "darling 0.20.11",
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -9713,7 +9775,7 @@ version = "2.11.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6630024bf739e2179b91fb424b28898baf819414262c5d376677dbff1fe7ebf"
 dependencies = [
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -10284,14 +10346,14 @@ checksum = "826167069c09b99d56f31e9ae5c99049e932a98c9dc2dac47645b08dbbf76ba7"
 
 [[package]]
 name = "slot-range-helper"
-version = "26.0.0"
+version = "27.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "986b41777f56885c6dbc735b4ca8c05228c57828ebae494ffeb33607508ccc62"
+checksum = "c32fab058f9d931724fe2f24fae70ae5c15022b67787a00ecd5ccd61531ec57f"
 dependencies = [
  "enumn",
  "parity-scale-codec",
  "paste",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -10470,7 +10532,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cb0e3d2391cbfaf3f5a00544763b1d9c803f9820ff97303ac8bf811f2b7c975e"
 dependencies = [
  "docify",
- "hash-db",
+ "hash-db 0.16.0",
  "log",
  "parity-scale-codec",
  "scale-info",
@@ -10488,37 +10550,37 @@ dependencies = [
 
 [[package]]
 name = "sp-api"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9ea15de2cefa0ad4d7042a577fd2b5984049b535ebe34a72b3b764ed9888e73c"
+checksum = "94ca48ecf3cff59adc094105fa971cefdecbbd0df35591c2d7ceea07c8a48679"
 dependencies = [
  "docify",
- "hash-db",
+ "hash-db 0.17.0",
  "log",
  "parity-scale-codec",
  "scale-info",
  "sp-api-proc-macro",
- "sp-core 44.0.0",
- "sp-externalities 0.35.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
  "sp-metadata-ir",
- "sp-runtime 50.0.0",
- "sp-runtime-interface 38.0.0",
- "sp-state-machine 0.55.0",
- "sp-trie 48.0.0",
- "sp-version 48.0.0",
+ "sp-runtime 51.0.0",
+ "sp-runtime-interface 39.0.0",
+ "sp-state-machine 0.56.0",
+ "sp-trie 49.0.0",
+ "sp-version 49.0.0",
  "thiserror 1.0.69",
 ]
 
 [[package]]
 name = "sp-api-proc-macro"
-version = "29.0.1"
+version = "29.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "117e76642c47abad3b26f0e2f9934cf96009c8a112daee321a37bb7f3cf5958c"
+checksum = "be782738d6da1bf0cb9523658846468750d2b3d280bb97ffc30360acebb08efc"
 dependencies = [
  "Inflector",
  "blake2",
  "expander",
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -10539,15 +10601,15 @@ dependencies = [
 
 [[package]]
 name = "sp-application-crypto"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6a600e08413d774515298de7ebbd5cc13c6309899a0847b201112c33707e1a99"
+checksum = "ad98041aebe179a96efcba1ef85ab4cf79473a77ffef0e800f27a4889048b81d"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
 ]
 
 [[package]]
@@ -10582,27 +10644,27 @@ dependencies = [
 
 [[package]]
 name = "sp-authority-discovery"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "18358604f69cdc88ac4d49802eb5cde2cf8cc681460841a98b6cd65cd3162058"
+checksum = "38198e0062a0a778d52288c984e84e9e2e4b68d17e89fd21a0fe2deb772d38d9"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-block-builder"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "39a3139fe5e778aa44e6dda8ad5e74d222c7ceaed32cae44a05eb3cf6143821d"
+checksum = "fb9ce525e9c597658eb487f1d4d6bd56c89f9478eeb9f9973adcaea0c65846a9"
 dependencies = [
  "parity-scale-codec",
- "sp-api 45.0.0",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -10645,63 +10707,63 @@ dependencies = [
 
 [[package]]
 name = "sp-consensus-aura"
-version = "0.51.0"
+version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3445a6b2425e1f768254ac628de2e4194ca3e21a09def948ef5653ca7d2e0c55"
+checksum = "25998957ba2e31703f1682f50ca6e7b06448827256466977f77ea11ce7e66b1e"
 dependencies = [
  "async-trait",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-consensus-slots",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
  "sp-timestamp",
 ]
 
 [[package]]
 name = "sp-consensus-babe"
-version = "0.51.0"
+version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bb9f22ea4314b1f4d7d3ab852ae4bb16269acf08c5d169ae5d32191de6066719"
+checksum = "0866df61c48511f7e024c6beacb37e2062eebb75c258aed5461841555772c980"
 dependencies = [
  "async-trait",
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-consensus-slots",
- "sp-core 44.0.0",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
  "sp-timestamp",
 ]
 
 [[package]]
 name = "sp-consensus-grandpa"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e90bfe6992cf5af1124ce661d523891676bb88153efd4a3b1d1a105b897d812"
+checksum = "fab0be02e8196270acc43a7bd0ebe17979d30553c08d51c7b69603389e9c9866"
 dependencies = [
  "finality-grandpa",
  "log",
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-application-crypto 50.0.0",
- "sp-core 44.0.0",
- "sp-keystore 0.50.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-application-crypto 51.0.0",
+ "sp-core 45.0.0",
+ "sp-keystore 0.51.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-consensus-slots"
-version = "0.51.0"
+version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea56900677b81db97264aa08c0bd7e2ef97bca4f722cf1149838c7a9f164ffed"
+checksum = "c85150b30e0d648c69214ccbb22953e56bb1cc741a26c29a9083e660d3470acd"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
@@ -10725,7 +10787,7 @@ dependencies = [
  "dyn-clone",
  "ed25519-zebra",
  "futures",
- "hash-db",
+ "hash-db 0.16.0",
  "hash256-std-hasher",
  "impl-serde",
  "itertools 0.11.0",
@@ -10773,7 +10835,7 @@ dependencies = [
  "dyn-clone",
  "ed25519-zebra",
  "futures",
- "hash-db",
+ "hash-db 0.16.0",
  "hash256-std-hasher",
  "impl-serde",
  "itertools 0.11.0",
@@ -10807,9 +10869,9 @@ dependencies = [
 
 [[package]]
 name = "sp-core"
-version = "44.0.0"
+version = "45.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f675b91dcab30d38cd6ae878c51f4d53be1b00ffe91966a0ff2f2d4d64b1f10"
+checksum = "1567fec9ceac2495c333aaae28f71e3cb7ff80d8d9c3009b4566021ea48aed04"
 dependencies = [
  "ark-vrf 0.6.2",
  "array-bytes 6.2.3",
@@ -10821,7 +10883,7 @@ dependencies = [
  "dyn-clone",
  "ed25519-zebra",
  "futures",
- "hash-db",
+ "hash-db 0.17.0",
  "hash256-std-hasher",
  "impl-serde",
  "itertools 0.11.0",
@@ -10841,7 +10903,7 @@ dependencies = [
  "sha2 0.10.9",
  "sp-crypto-hashing",
  "sp-debug-derive",
- "sp-externalities 0.35.0",
+ "sp-externalities 0.36.0",
  "sp-std",
  "sp-storage 25.0.0",
  "ss58-registry",
@@ -10923,9 +10985,9 @@ dependencies = [
 
 [[package]]
 name = "sp-externalities"
-version = "0.35.0"
+version = "0.36.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b882aa8866e1a25dce175e71ef2a285b7b5da550d408a7a9bf23adb309585f51"
+checksum = "91cd6ddd0261a615609e07562bfe1103ef014921e475aa406d4e6ff201806c08"
 dependencies = [
  "environmental",
  "parity-scale-codec",
@@ -10947,26 +11009,26 @@ dependencies = [
 
 [[package]]
 name = "sp-genesis-builder"
-version = "0.26.0"
+version = "0.27.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12a149bd5866a5e5541c8e10c86617cdb2a1b89e001826dbb36c9842988c27d0"
+checksum = "b349f99f1b8640dfc76234aabc44b0a91f6f5c7b4758171d1e4d68115f0c9271"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde_json",
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-hop"
-version = "0.5.0"
+version = "0.6.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5d763e2b9e1c431107f52fe9236f17aeebe0b67a005418c0974112b864dec5fd"
+checksum = "a4149cebd55b1714655e618fcb54b293fd6c01e5dc5092c5978a96140d56e11a"
 dependencies = [
  "parity-scale-codec",
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -10985,15 +11047,15 @@ dependencies = [
 
 [[package]]
 name = "sp-inherents"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "20002f6486688d91763410cd99b014e02cbee3084e0a452545273d62b4109e26"
+checksum = "582539376a73020e4334f9be78a6da2147f41e5b647d8933b8c1dfa2459c1839"
 dependencies = [
  "async-trait",
  "impl-trait-for-tuples",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "thiserror 1.0.69",
 ]
 
@@ -11026,9 +11088,9 @@ dependencies = [
 
 [[package]]
 name = "sp-io"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7903801de775e4908feb7a9ef9ff64285eefb27049b005ec553be285222de94f"
+checksum = "b8d661f276f9ce9580a4189e7d107466aed78a9d7e1c4f5973ad14efdcb1e5b1"
 dependencies = [
  "bytes",
  "docify",
@@ -11039,26 +11101,26 @@ dependencies = [
  "polkavm-derive 0.38.0",
  "rustversion",
  "secp256k1 0.28.2",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing",
- "sp-externalities 0.35.0",
- "sp-keystore 0.50.0",
- "sp-runtime-interface 38.0.0",
- "sp-state-machine 0.55.0",
+ "sp-externalities 0.36.0",
+ "sp-keystore 0.51.0",
+ "sp-runtime-interface 39.0.0",
+ "sp-state-machine 0.56.0",
  "sp-tracing",
- "sp-trie 48.0.0",
+ "sp-trie 49.0.0",
  "tracing",
  "tracing-core",
 ]
 
 [[package]]
 name = "sp-keyring"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df67c687ffbb81eccff173d46789bab6617df074b987a0ecf0c72d9b0ef408af"
+checksum = "9f137352e56612cf6b3826fdfe9cb3ce79877ef58dbaaf244a8135eb85a415d6"
 dependencies = [
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
  "strum 0.26.3",
 ]
 
@@ -11076,14 +11138,14 @@ dependencies = [
 
 [[package]]
 name = "sp-keystore"
-version = "0.50.0"
+version = "0.51.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d2ea0f1d7787ac95005f561d72b0a38cc501d979718526d607f35dc64c3ee48e"
+checksum = "2f3437460eb4d5482b87e0e1d7af63142268fb86d39acdb273b6fda3bbdebd0d"
 dependencies = [
  "parity-scale-codec",
  "parking_lot 0.12.5",
- "sp-core 44.0.0",
- "sp-externalities 0.35.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
 ]
 
 [[package]]
@@ -11110,53 +11172,53 @@ dependencies = [
 
 [[package]]
 name = "sp-mmr-primitives"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad4008aa79e5a2f6bf90fee2288be5cabb8cb3f47b0af1c1ede5098266d6b05a"
+checksum = "93f7c634edcb0e27cfd65f4ca07cabc025aa382aac71767076c7ae950125376a"
 dependencies = [
  "log",
  "parity-scale-codec",
  "polkadot-ckb-merkle-mountain-range",
  "scale-info",
  "serde",
- "sp-api 45.0.0",
- "sp-core 44.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
  "sp-debug-derive",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "thiserror 1.0.69",
 ]
 
 [[package]]
 name = "sp-npos-elections"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76c8d4b0a1b52fbabb8233bf7853f3a7db4b2007854d437f193e7082618ad93b"
+checksum = "d5dc6bd66415b692097b7cef9f33b918bedb9129c9c8ea1a0d6048c65a1334f4"
 dependencies = [
  "log",
  "parity-scale-codec",
  "scale-info",
  "serde",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-offchain"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "061d83e423dd382ab4c78acc30bb3e17c4697385ab097e81d37e0ec16dec0bc2"
+checksum = "86ece159b9d58b09df9637f3704ebcdb568b5d4fc225d8cd1cc4287baa8c762b"
 dependencies = [
- "sp-api 45.0.0",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-panic-handler"
-version = "13.0.2"
+version = "13.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c8b52e69a577cbfdea62bfaf16f59eb884422ce98f78b5cd8d9bf668776bced1"
+checksum = "5ee8043efad14520002b6aee01ac5883e8e382587c93bd2745deed07816cb6f2"
 dependencies = [
  "backtrace",
  "regex",
@@ -11168,7 +11230,7 @@ version = "48.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "068ec7054022b0867b9b3ae2b871a03e9b21b62fbb675c12768e89b3166d8cdd"
 dependencies = [
- "binary-merkle-tree",
+ "binary-merkle-tree 16.1.2",
  "bytes",
  "docify",
  "either",
@@ -11196,11 +11258,11 @@ dependencies = [
 
 [[package]]
 name = "sp-runtime"
-version = "50.0.0"
+version = "51.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6ee6c119498cb9a94a627babd8a6de9312f567ba0403115731776be0099f093"
+checksum = "3b5d4a0f9f836adfda65752a55b8ef4f030ee71365eb3758ca15979926684900"
 dependencies = [
- "binary-merkle-tree",
+ "binary-merkle-tree 17.0.0",
  "bytes",
  "docify",
  "either",
@@ -11214,12 +11276,12 @@ dependencies = [
  "scale-info",
  "serde",
  "simple-mermaid",
- "sp-application-crypto 50.0.0",
+ "sp-application-crypto 51.0.0",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
  "sp-std",
- "sp-trie 48.0.0",
+ "sp-trie 49.0.0",
  "sp-weights 37.1.0",
  "strum 0.26.3",
  "tracing",
@@ -11246,15 +11308,15 @@ dependencies = [
 
 [[package]]
 name = "sp-runtime-interface"
-version = "38.0.0"
+version = "39.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2f1c9115aa6ba195744204f47a892639825b2b29585031f4841ef7f83e9a9316"
+checksum = "d6766ced3e34cb802ddb866142273c40c7485aa1cf92d88cf78f400bdfa988e8"
 dependencies = [
  "bytes",
  "impl-trait-for-tuples",
  "parity-scale-codec",
  "polkavm-derive 0.38.0",
- "sp-externalities 0.35.0",
+ "sp-externalities 0.36.0",
  "sp-runtime-interface-proc-macro",
  "sp-std",
  "sp-storage 25.0.0",
@@ -11270,7 +11332,7 @@ checksum = "3218b42e2642a47eda4a41b2226e5804742e0626d66a8bfa8af6862099a7cd87"
 dependencies = [
  "Inflector",
  "expander",
- "proc-macro-crate 3.4.0",
+ "proc-macro-crate 3.5.0",
  "proc-macro2",
  "quote",
  "syn 2.0.117",
@@ -11278,31 +11340,31 @@ dependencies = [
 
 [[package]]
 name = "sp-session"
-version = "47.0.0"
+version = "48.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3e31d87042d2e8ead92b2ba17ed58ddf3be4fb62a2f179f686df2abe03043785"
+checksum = "05c5a37c9864ce57f210b5bf791ee97760d388891281917564f7732352e92459"
 dependencies = [
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
- "sp-core 44.0.0",
- "sp-keystore 0.50.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
+ "sp-keystore 0.51.0",
+ "sp-runtime 51.0.0",
  "sp-staking",
 ]
 
 [[package]]
 name = "sp-staking"
-version = "47.0.0"
+version = "48.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a6dee43a221b96c494ad773ee2f5c40c93780d019bb0a38f4f5f29d5a9f94739"
+checksum = "af1a564364acda689e3f94dd6efe1b6b852c759e2ca95f4462ad7d300e7047c2"
 dependencies = [
  "impl-trait-for-tuples",
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
@@ -11311,7 +11373,7 @@ version = "0.53.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "4baaee9d7756bef1e2c1973ab1befb15b7d0b4105a65d0b649da662225ae1692"
 dependencies = [
- "hash-db",
+ "hash-db 0.16.0",
  "log",
  "parity-scale-codec",
  "parking_lot 0.12.5",
@@ -11328,23 +11390,25 @@ dependencies = [
 
 [[package]]
 name = "sp-state-machine"
-version = "0.55.0"
+version = "0.56.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d29315dbc05062ca4198997b692c592f679e70ea8b1c486bccb616f8adfa5a42"
+checksum = "de7f8a9cf18377a0fef940081c8c5f32c944e9528fbe0051937701944fbd54f5"
 dependencies = [
- "hash-db",
+ "foldhash 0.1.5",
+ "hash-db 0.17.0",
+ "indexmap 2.14.2",
  "log",
  "parity-scale-codec",
  "parking_lot 0.12.5",
  "rand 0.8.8",
  "smallvec",
- "sp-core 44.0.0",
- "sp-externalities 0.35.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
  "sp-panic-handler",
- "sp-trie 48.0.0",
+ "sp-trie 49.0.0",
  "thiserror 1.0.69",
  "tracing",
- "trie-db 0.32.0",
+ "trie-db 0.34.0",
 ]
 
 [[package]]
@@ -11381,14 +11445,14 @@ dependencies = [
 
 [[package]]
 name = "sp-timestamp"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f9b9b814427500fc3ae362e7a1118bae487d7669412b09dcaef5ad654e4f760a"
+checksum = "bfef0a75f3d45528100818e658ca4772eef4a36034b92c00aae5769b0a8309a6"
 dependencies = [
  "async-trait",
  "parity-scale-codec",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
  "thiserror 1.0.69",
 ]
 
@@ -11407,29 +11471,29 @@ dependencies = [
 
 [[package]]
 name = "sp-transaction-pool"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a61cd932694282d0de0de5a002a45fcb0830313dbc370e55c8539a5a114e880"
+checksum = "e41adc8b86fdf03b7c0beed0cbcd67a1597f5a97d1b7efd684f4dd86d3a34d06"
 dependencies = [
- "sp-api 45.0.0",
- "sp-runtime 50.0.0",
+ "sp-api 46.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "sp-transaction-storage-proof"
-version = "45.0.0"
+version = "46.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84e6a5b0ad17db04bbdde8ff3d8b27904ef0df7ac18580a872b8222cc5479c4c"
+checksum = "6564bb7611bdf1335563c3272976353182c272ad16902c8a354363c7fcd82e19"
 dependencies = [
  "async-trait",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
- "sp-core 44.0.0",
+ "sp-api 46.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing",
- "sp-inherents 45.0.0",
- "sp-runtime 50.0.0",
- "sp-trie 48.0.0",
+ "sp-inherents 46.0.0",
+ "sp-runtime 51.0.0",
+ "sp-trie 49.0.0",
 ]
 
 [[package]]
@@ -11440,9 +11504,9 @@ checksum = "b3ffd357cd03519b56f5fa274a90dde587f80914fb0f5d1f6cfae9a40aa38bf7"
 dependencies = [
  "ahash",
  "foldhash 0.1.5",
- "hash-db",
+ "hash-db 0.16.0",
  "hashbrown 0.15.5",
- "memory-db",
+ "memory-db 0.34.0",
  "nohash-hasher",
  "parity-scale-codec",
  "parking_lot 0.12.5",
@@ -11455,33 +11519,33 @@ dependencies = [
  "thiserror 1.0.69",
  "tracing",
  "trie-db 0.31.0",
- "trie-root",
+ "trie-root 0.18.0",
 ]
 
 [[package]]
 name = "sp-trie"
-version = "48.0.0"
+version = "49.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a774aee4bfc6ecb05ebabb4d8d3fc57f0e4d030d77ac43213f1c3a1ffa8afd88"
+checksum = "88d88f49418a0f3763dc4e61dddfbd39b30748cfeb9ae8d7238b382a149ec7c3"
 dependencies = [
  "ahash",
  "foldhash 0.1.5",
- "hash-db",
- "hashbrown 0.15.5",
- "memory-db",
+ "hash-db 0.17.0",
+ "hashbrown 0.17.1",
+ "memory-db 0.35.0",
  "nohash-hasher",
  "parity-scale-codec",
  "parking_lot 0.12.5",
  "rand 0.8.8",
  "scale-info",
  "schnellru",
- "sp-core 44.0.0",
- "sp-externalities 0.35.0",
+ "sp-core 45.0.0",
+ "sp-externalities 0.36.0",
  "substrate-prometheus-endpoint",
  "thiserror 1.0.69",
  "tracing",
- "trie-db 0.32.0",
- "trie-root",
+ "trie-db 0.34.0",
+ "trie-root 0.19.0",
 ]
 
 [[package]]
@@ -11505,18 +11569,18 @@ dependencies = [
 
 [[package]]
 name = "sp-version"
-version = "48.0.0"
+version = "49.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ea8acbae01ca29af24fdfb5731337805a2a32faaac909d61fd8855154ee42ed4"
+checksum = "90d4e7df8d0ecc74f65401e178b382c6dbc2a56927d9a6cb01927306a6935058"
 dependencies = [
  "impl-serde",
  "parity-scale-codec",
  "parity-wasm",
  "scale-info",
  "serde",
- "sp-core 44.0.0",
+ "sp-core 45.0.0",
  "sp-crypto-hashing-proc-macro",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-std",
  "sp-version-proc-macro",
  "thiserror 1.0.69",
@@ -11624,23 +11688,23 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
 name = "staging-parachain-info"
-version = "0.30.0"
+version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c46d5348b2acf9874f3aafcb428038b0b6a739ccd9bea0950979116201f87f3f"
+checksum = "ef058648268afc2ad070e40f2b220197779bcfbd9631874b88402024e29a5227"
 dependencies = [
  "cumulus-primitives-core",
  "frame-support",
  "frame-system",
  "parity-scale-codec",
  "scale-info",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
 ]
 
 [[package]]
 name = "staging-xcm"
-version = "26.0.0"
+version = "27.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac8b2b8e57720bdc9ad5889b1e7f254e015a25eeb2939624fe1b6b0b70f7cf0e"
+checksum = "e42e981768d64d4e18ebe00eccbf7a8a1b81362f595aa91979eb1ba7ddc0f536"
 dependencies = [
  "array-bytes 6.2.3",
  "bounded-collections",
@@ -11652,7 +11716,7 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "serde",
- "sp-runtime 50.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
  "tracing",
  "xcm-procedural",
@@ -11660,9 +11724,9 @@ dependencies = [
 
 [[package]]
 name = "staging-xcm-builder"
-version = "32.0.0"
+version = "33.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e5c52bfb38d25939406f41880ccba0c5ac86749cc75e6613c7c772facadc6023"
+checksum = "ce5f9a1295f758b20d941ad880dd7382e2e04b87215f31947d6b57c4975f1e0e"
 dependencies = [
  "environmental",
  "frame-support",
@@ -11675,9 +11739,9 @@ dependencies = [
  "polkadot-parachain-primitives",
  "scale-info",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
  "staging-xcm",
  "staging-xcm-executor",
@@ -11686,9 +11750,9 @@ dependencies = [
 
 [[package]]
 name = "staging-xcm-executor"
-version = "30.0.0"
+version = "31.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "6ee7adee01a69c8f3198ff259f6d292c81f64a48d6d22380a0ea4d3f1bbdb982"
+checksum = "d269503dad4998e99d3dc61f4e9620e90c8809964d1cbbe93cbc2f2fc4b2ccea"
 dependencies = [
  "environmental",
  "frame-benchmarking",
@@ -11697,9 +11761,9 @@ dependencies = [
  "parity-scale-codec",
  "scale-info",
  "sp-arithmetic 29.0.0",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
- "sp-runtime 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
+ "sp-runtime 51.0.0",
  "sp-weights 37.1.0",
  "staging-xcm",
  "tracing",
@@ -11788,9 +11852,9 @@ dependencies = [
 
 [[package]]
 name = "substrate-wasm-builder"
-version = "36.0.0"
+version = "37.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f7431021861b204f27658f1166839292e7747b56feb6400aa234c6df7770de0"
+checksum = "605062f1f4314f3ab85c45a91c8eb2f3f58f9578f738c128fba835c50cd911c2"
 dependencies = [
  "array-bytes 6.2.3",
  "build-helper",
@@ -11803,13 +11867,13 @@ dependencies = [
  "parity-scale-codec",
  "parity-wasm",
  "polkavm-linker",
- "sc-executor 0.52.0",
+ "sc-executor 0.53.0",
  "shlex",
- "sp-core 44.0.0",
- "sp-io 50.0.0",
+ "sp-core 45.0.0",
+ "sp-io 51.0.0",
  "sp-maybe-compressed-blob",
  "sp-tracing",
- "sp-version 48.0.0",
+ "sp-version 49.0.0",
  "strum 0.26.3",
  "tempfile",
  "toml 0.8.23",
@@ -12449,9 +12513,9 @@ dependencies = [
 
 [[package]]
 name = "toml_datetime"
-version = "0.7.5+spec-1.1.0"
+version = "1.1.3+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "92e1cfed4a3038bc5a127e35a2d360f145e1f4b971b551a2ba5fd7aedf7e1347"
+checksum = "173f25c883cd2176a2d8212155638c0a60d484a9d84546d270866f40f56b6e49"
 dependencies = [
  "serde_core",
 ]
@@ -12467,28 +12531,28 @@ dependencies = [
  "serde_spanned",
  "toml_datetime 0.6.11",
  "toml_write",
- "winnow",
+ "winnow 0.7.14",
 ]
 
 [[package]]
 name = "toml_edit"
-version = "0.23.10+spec-1.0.0"
+version = "0.25.22+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "84c8b9f757e028cee9fa244aea147aab2a9ec09d5325a9b01e0a49730c2b5269"
+checksum = "6b9e2f174230a9e221833335599d494f42b5888d57ba05bad4ea1eea52708a79"
 dependencies = [
  "indexmap 2.14.2",
- "toml_datetime 0.7.5+spec-1.1.0",
+ "toml_datetime 1.1.3+spec-1.1.0",
  "toml_parser",
- "winnow",
+ "winnow 1.0.5",
 ]
 
 [[package]]
 name = "toml_parser"
-version = "1.0.9+spec-1.1.0"
+version = "1.1.7+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "702d4415e08923e7e1ef96cd5727c0dfed80b4d2fa25db9647fe5eb6f7c5a4c4"
+checksum = "0bb28d6e049a9766c3bd91a8326e6179f5b132dec87906bb97018ef7a2f3431a"
 dependencies = [
- "winnow",
+ "winnow 1.0.5",
 ]
 
 [[package]]
@@ -12649,7 +12713,7 @@ version = "0.31.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a7795f2df2ef744e4ffb2125f09325e60a21d305cc3ecece0adeef03f7a9e560"
 dependencies = [
- "hash-db",
+ "hash-db 0.16.0",
  "log",
  "rustc-hex",
  "smallvec",
@@ -12657,11 +12721,11 @@ dependencies = [
 
 [[package]]
 name = "trie-db"
-version = "0.32.0"
+version = "0.34.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "559b3902fbd74c14b64ea1690792be25bd5ccd3820f8b6b6228754e00fe3c1d6"
+checksum = "83024008e18236a464367834282e87016547494ac7794f7426d9f4652a31d2cb"
 dependencies = [
- "hash-db",
+ "hash-db 0.17.0",
  "log",
  "rustc-hex",
  "smallvec",
@@ -12673,7 +12737,16 @@ version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d4ed310ef5ab98f5fa467900ed906cb9232dd5376597e00fd4cba2a449d06c0b"
 dependencies = [
- "hash-db",
+ "hash-db 0.16.0",
+]
+
+[[package]]
+name = "trie-root"
+version = "0.19.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6e7ec93f87fc5faa8299e06a0009a1ee286dfe6136f85665b11e1260874031da"
+dependencies = [
+ "hash-db 0.17.0",
 ]
 
 [[package]]
@@ -14105,6 +14178,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "winnow"
+version = "1.0.5"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8c3b93199df0ab874cdf0c6a94f0a0dc3423fe41f1cafb62b8bd7b1deb277aef"
+dependencies = [
+ "memchr",
+]
+
+[[package]]
 name = "winreg"
 version = "0.50.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -14287,14 +14369,14 @@ dependencies = [
 
 [[package]]
 name = "xcm-runtime-apis"
-version = "0.18.0"
+version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ad45290fbe28868fb7d5942c30a1eb219ccdf2129d12015fe95e26f048e5e872"
+checksum = "d2f2c42fb4d7eabc8c87b30d180c9688a4642f67b21f0a25ce356c5664488acf"
 dependencies = [
  "frame-support",
  "parity-scale-codec",
  "scale-info",
- "sp-api 45.0.0",
+ "sp-api 46.0.0",
  "sp-weights 37.1.0",
  "staging-xcm",
  "staging-xcm-executor",

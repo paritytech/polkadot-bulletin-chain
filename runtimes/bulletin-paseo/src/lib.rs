@@ -137,7 +137,10 @@ pub mod migrations {
 	use super::*;
 
 	/// Unreleased migrations. Add new ones here:
-	pub type Unreleased = (cumulus_pallet_parachain_system::migration::MigrateV3ToV4<Runtime>,);
+	pub type Unreleased = (
+		cumulus_pallet_parachain_system::migration::MigrateV3ToV4<Runtime>,
+		pallet_xcm::migration::v2::MigrateToV2<Runtime>,
+	);
 
 	/// Migrations/checks that do not need to be versioned and can run on every update.
 	pub type Permanent = (
@@ -331,6 +334,7 @@ impl cumulus_pallet_parachain_system::Config for Runtime {
 	type ConsensusHook = ConsensusHook;
 	type RelayParentOffset = ConstU32<RELAY_PARENT_OFFSET>;
 	type SchedulingSignatureVerifier = ();
+	type ConsumptionRecordSource = ();
 }
 
 type ConsensusHook = cumulus_pallet_aura_ext::FixedVelocityConsensusHook<
@@ -1116,7 +1120,9 @@ impl_runtime_apis! {
 
 				/// `Utility::batch`, so weighing a `Transact` recurses over every nested call.
 				fn batch_call(calls: Vec<RuntimeCall>) -> Option<RuntimeCall> {
-					Some(RuntimeCall::Utility(pallet_utility::Call::<Runtime>::batch { calls }))
+					Some(RuntimeCall::Utility(pallet_utility::Call::<Runtime>::batch {
+						calls: calls.into_iter().map(Into::into).collect(),
+					}))
 				}
 			}
 
