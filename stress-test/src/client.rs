@@ -135,6 +135,41 @@ pub async fn connect_ws_retry(
 	Err(last_err.expect("at least one attempt is made")).context(format!("connecting to {ws_url}"))
 }
 
+pub struct BestBlock {
+	pub hash: subxt::utils::H256,
+	pub number: u64,
+}
+
+pub async fn best_block(client: &OnlineClient<BulletinConfig>) -> Result<BestBlock> {
+	let block = client
+		.blocks()
+		.subscribe_best()
+		.await
+		.context("failed to subscribe to best blocks")?
+		.next()
+		.await
+		.context("failed to read the best block: the block subscription ended")?
+		.context("failed to read the best block")?;
+	Ok(BestBlock { hash: block.hash(), number: block.number() as u64 })
+}
+
+pub async fn best_block_account_nonce(
+	client: &OnlineClient<BulletinConfig>,
+	account_id: &subxt::utils::AccountId32,
+) -> Result<u64> {
+	use subxt::ext::codec::Decode;
+	let best_block = best_block(client).await?;
+	let response = client
+		.runtime_api()
+		.at(best_block.hash)
+		.call_raw("AccountNonceApi_account_nonce", Some(account_id.0.as_slice()))
+		.await
+		.with_context(|| format!("failed to read the nonce of {account_id} at the best block"))?;
+	let nonce = u32::decode(&mut &response[..])
+		.with_context(|| format!("invalid nonce reply for {account_id}"))?;
+	Ok(u64::from(nonce))
+}
+
 /// Compute blake2b-256 hash (same as the runtime's `content_hash` for `store` calls).
 pub fn blake2b_256(data: &[u8]) -> [u8; 32] {
 	use blake2::digest::{consts::U32, Digest};

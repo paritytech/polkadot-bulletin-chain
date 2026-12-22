@@ -166,10 +166,11 @@ pub(crate) struct PendingBlock {
 	pub(crate) tx_count: u64,
 	pub(crate) payload_bytes: u64,
 	pub(crate) timestamp_ms: Option<u64>,
+	pub(crate) received_at_ms: u64,
 }
 
 /// Current wall clock as milliseconds since Unix epoch.
-fn now_ms() -> u64 {
+pub(crate) fn now_ms() -> u64 {
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.unwrap_or_default()

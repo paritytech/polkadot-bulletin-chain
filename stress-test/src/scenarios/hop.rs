@@ -40,9 +40,10 @@ const POOL_FILL_INDEX_BASE: u64 = 300_000_000;
 /// Safety cap on entries submitted to a single node by `pool-fill`.
 const POOL_FILL_MAX_ENTRIES_PER_NODE: u64 = 100_000;
 const MIXED_INDEX_BASE: u64 = 400_000_000;
+const MIXED_DEFAULT_DURATION_SECS: u64 = 30;
 
 /// Connect attempts before a worker stops using a node.
-const CONNECT_ATTEMPTS: usize = 5;
+pub(super) const CONNECT_ATTEMPTS: usize = 5;
 
 /// Backoff range for a full pool. The pool frees space only when entries are acked or reach
 /// `--hop-retention-secs`. Retrying without a delay re-sends payloads that the node rejects,
@@ -53,7 +54,7 @@ const POOL_FULL_BACKOFF_MAX: Duration = Duration::from_secs(30);
 
 /// Submit failure categories that the fill loops handle differently.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum SubmitFailure {
+pub(super) enum SubmitFailure {
 	/// The node pool is full. No account can submit until the pool frees space.
 	PoolFull,
 	/// This account used up its byte quota on this node. Other accounts still have quota.
@@ -65,7 +66,20 @@ enum SubmitFailure {
 	Other,
 }
 
-fn classify_submit_error(err: &anyhow::Error) -> SubmitFailure {
+impl SubmitFailure {
+	/// `outcome` label of `bulletin_stress_hop_submits_total`.
+	pub(super) fn outcome_label(self) -> &'static str {
+		match self {
+			Self::PoolFull => "pool_full",
+			Self::QuotaExceeded => "quota_exceeded",
+			Self::RateLimited => "rate_limited",
+			Self::Transport => "connection_dead",
+			Self::Other => "other",
+		}
+	}
+}
+
+pub(super) fn classify_submit_error(err: &anyhow::Error) -> SubmitFailure {
 	match hop::error_code(err) {
 		Some(hop::HOP_ERR_POOL_FULL) => SubmitFailure::PoolFull,
 		Some(hop::HOP_ERR_USER_QUOTA) => SubmitFailure::QuotaExceeded,
@@ -82,7 +96,7 @@ fn classify_submit_error(err: &anyhow::Error) -> SubmitFailure {
 /// Returns the next account with quota remaining on this node, searching from `from + 1` and
 /// wrapping around. `from` is checked last, so the function returns `from` when it is the only
 /// account with quota left. Returns `None` when all accounts used up their quota.
-fn next_live_submitter(retired: &[bool], from: usize) -> Option<usize> {
+pub(super) fn next_live_submitter(retired: &[bool], from: usize) -> Option<usize> {
 	(1..=retired.len())
 		.map(|off| (from + off) % retired.len())
 		.find(|&i| !retired[i])
@@ -1252,7 +1266,7 @@ pub async fn run_hop_sweep(
 	payload_size: Option<usize>,
 	concurrency: usize,
 	num_recipients: usize,
-	duration_secs: u64,
+	duration: Option<u64>,
 	writers: Option<usize>,
 	ack_ratio: f64,
 	submitters: &[Keypair],
@@ -1260,11 +1274,28 @@ pub async fn run_hop_sweep(
 	on_result: &dyn Fn(&mut Vec<ScenarioResult>),
 	cancel: &Arc<AtomicBool>,
 ) -> Result<()> {
-	// Only pool-fill and mixed use more than one submitter. In the other scenarios each
-	// writer submits to a different node, and the per-user limit applies per
+	let duration_secs = duration.unwrap_or(MIXED_DEFAULT_DURATION_SECS);
+	// Only pool-fill, mixed and read-throughput use more than one submitter. In the other
+	// scenarios each writer submits to a different node, and the per-user limit applies per
 	// `(node, submitter)` pair, so one account gives each writer a separate quota.
 	let submitter = submitters.first().expect("at least one HOP submitter is derived");
 	match scenario {
+		"read-throughput" | "read" => {
+			let size = payload_size.unwrap_or(1024 * 1024);
+			super::hop_read::run_read_throughput(
+				ws_urls,
+				items,
+				size,
+				writers,
+				concurrency,
+				duration.map(Duration::from_secs),
+				submitters,
+				results,
+				on_result,
+				cancel,
+			)
+			.await?;
+		},
 		"submit-only" | "submit" => {
 			let sizes: Vec<(usize, &str)> = match payload_size {
 				Some(s) => vec![(s, "custom")],
@@ -1402,7 +1433,7 @@ pub async fn run_hop_sweep(
 	Ok(())
 }
 
-fn format_payload_label(size: usize) -> String {
+pub(super) fn format_payload_label(size: usize) -> String {
 	if size >= 1024 * 1024 {
 		format!("{}MB", size / (1024 * 1024))
 	} else if size >= 1024 {

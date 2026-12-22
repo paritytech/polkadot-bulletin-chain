@@ -185,7 +185,12 @@ pub async fn run_b2_concurrent_read_sweep(
 	let mut items: Vec<(cid::Cid, Vec<u8>)> = Vec::with_capacity(item_count as usize);
 	let mut work_items: Vec<(Keypair, Arc<Vec<u8>>)> = Vec::with_capacity(item_count as usize);
 
-	let seed = format!("B2read_{payload_size}");
+	let run_start_unix_millis = std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.unwrap_or_default()
+		.as_millis();
+	let seed = crate::identity::run_identity()
+		.one_shot_account_seed(&format!("B2read_{payload_size}"), run_start_unix_millis);
 	let keypairs = crate::accounts::generate_keypairs(item_count, &seed);
 	let account_ids: Vec<_> = keypairs.iter().map(|kp| kp.public_key().to_account_id()).collect();
 

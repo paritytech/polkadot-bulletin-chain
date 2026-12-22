@@ -48,6 +48,7 @@
 
 use anyhow::{Context, Result};
 use std::{
+	collections::HashMap,
 	net::SocketAddr,
 	sync::OnceLock,
 	time::{Duration, SystemTime, UNIX_EPOCH},
@@ -83,10 +84,13 @@ const BLOCK_BYTES_BUCKETS: &[f64] = &[
 	12_582_912.0,
 ];
 
-/// Buckets for end-to-end latency histograms in seconds. Retrieval latencies are sub-second on a
-/// warm bitswap peer; inclusion latencies span multiple block intervals under pool saturation.
+/// Buckets for end-to-end latency histograms in seconds. HOP and Bitswap requests take
+/// milliseconds on a local network; inclusion latencies span multiple block intervals under pool
+/// saturation. Every instance must use the same boundaries, or the buckets of several instances
+/// cannot be added.
 const LATENCY_BUCKETS_SECS: &[f64] = &[
-	0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.5, 6.0, 9.0, 12.0, 18.0, 24.0, 36.0, 60.0, 120.0,
+	0.001, 0.0025, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0, 3.0, 4.5, 6.0, 9.0, 12.0,
+	18.0, 24.0, 36.0, 60.0, 120.0,
 ];
 
 /// `outcome` label of `bulletin_stress_submit_attempts_total` for a successful submission RPC. The
@@ -99,7 +103,8 @@ static METRICS: OnceLock<PrometheusMetrics> = OnceLock::new();
 /// label and bucket list is a literal registered on a fresh [`Registry`].
 pub fn metrics() -> &'static PrometheusMetrics {
 	METRICS.get_or_init(|| {
-		PrometheusMetrics::new().expect("metric registration on a fresh registry cannot fail")
+		PrometheusMetrics::new(crate::identity::run_identity().metric_labels())
+			.expect("metric registration on a fresh registry cannot fail")
 	})
 }
 
@@ -146,6 +151,14 @@ impl LatencyKind {
 	}
 }
 
+fn outcome_label(ok: bool) -> &'static str {
+	if ok {
+		"success"
+	} else {
+		"failure"
+	}
+}
+
 /// Concrete Prometheus recorder shared by all scenarios of one process.
 pub struct PrometheusMetrics {
 	registry: Registry,
@@ -170,6 +183,9 @@ pub struct PrometheusMetrics {
 	// Live read path (bitswap).
 	reads: CounterVec<U64>,
 	read_bytes: CounterVec<U64>,
+	hop_submits: CounterVec<U64>,
+	hop_submit_bytes: CounterVec<U64>,
+	hop_acks: CounterVec<U64>,
 	// Run lifecycle.
 	runs: CounterVec<U64>,
 	run_in_progress: Gauge<U64>,
@@ -183,6 +199,7 @@ pub struct PrometheusMetrics {
 	result_latency: GaugeVec<F64>,
 	result_reads_per_sec: GaugeVec<F64>,
 	result_read_bytes_per_sec: GaugeVec<F64>,
+	result_client_cpu_utilization: GaugeVec<F64>,
 }
 
 fn reg<M: Clone + Collector + 'static>(
@@ -233,8 +250,9 @@ fn histogram_vec(
 
 impl PrometheusMetrics {
 	/// Register every metric family on a fresh [`Registry`]. Use [`metrics`] outside tests.
-	fn new() -> Result<Self> {
-		let r = Registry::new();
+	fn new(constant_labels: HashMap<String, String>) -> Result<Self> {
+		let r = Registry::new_custom(None, Some(constant_labels))
+			.context("failed to create the metric registry")?;
 
 		Ok(Self {
 			tx_offered: counter_vec(
@@ -336,14 +354,33 @@ impl PrometheusMetrics {
 			reads: counter_vec(
 				&r,
 				"bulletin_stress_reads_total",
-				"Bitswap read attempts, partitioned by outcome.",
+				"Read attempts (Bitswap fetch or HOP claim), partitioned by outcome.",
 				&["variant", "outcome"],
 			)?,
 			read_bytes: counter_vec(
 				&r,
 				"bulletin_stress_read_bytes_total",
-				"Bytes downloaded via bitswap reads.",
+				"Payload bytes downloaded by successful reads (Bitswap fetch or HOP claim).",
 				&["variant"],
+			)?,
+			hop_submits: counter_vec(
+				&r,
+				"bulletin_stress_hop_submits_total",
+				"hop_submit RPC calls, one increment per call, by outcome (accepted, pool_full, \
+				 quota_exceeded, rate_limited, connection_dead, other).",
+				&["variant", "outcome"],
+			)?,
+			hop_submit_bytes: counter_vec(
+				&r,
+				"bulletin_stress_hop_submit_bytes_total",
+				"Payload bytes of accepted hop_submit calls.",
+				&["variant"],
+			)?,
+			hop_acks: counter_vec(
+				&r,
+				"bulletin_stress_hop_acks_total",
+				"hop_ack RPC calls, partitioned by outcome (success, failure).",
+				&["variant", "outcome"],
 			)?,
 			runs: counter_vec(
 				&r,
@@ -411,6 +448,14 @@ impl PrometheusMetrics {
 				"Read bandwidth of the variant's last completed run (bytes/s).",
 				&["variant"],
 			)?,
+			result_client_cpu_utilization: gauge_vec(
+				&r,
+				"bulletin_stress_result_client_cpu_utilization",
+				"Fraction (0 to 1) of the stress tool's CPU cores in use during a phase (write, \
+				 read) of the variant's last completed run. Near 1 the stress tool limits the \
+				 result, not the node.",
+				&["variant", "phase"],
+			)?,
 			registry: r,
 		})
 	}
@@ -418,7 +463,7 @@ impl PrometheusMetrics {
 	/// Convenience constructor for tests.
 	#[cfg(test)]
 	pub fn for_tests() -> Self {
-		Self::new().expect("metric registration on a fresh registry never fails")
+		Self::new(HashMap::new()).expect("metric registration on a fresh registry never fails")
 	}
 
 	// ---- run lifecycle ---------------------------------------------------
@@ -516,14 +561,23 @@ impl PrometheusMetrics {
 
 	// ---- live read path -----------------------------------------------------
 
-	/// Record `count` bitswap read completions and `bytes` downloaded.
+	/// Record `count` read completions (Bitswap fetch or HOP claim) and `bytes` downloaded.
 	pub fn inc_reads(&self, variant: &str, ok: bool, count: u64, bytes: u64) {
-		self.reads
-			.with_label_values(&[variant, if ok { "success" } else { "failure" }])
-			.inc_by(count);
+		self.reads.with_label_values(&[variant, outcome_label(ok)]).inc_by(count);
 		if bytes > 0 {
 			self.read_bytes.with_label_values(&[variant]).inc_by(bytes);
 		}
+	}
+
+	pub fn inc_hop_submit(&self, variant: &str, outcome: &'static str, payload_bytes: u64) {
+		self.hop_submits.with_label_values(&[variant, outcome]).inc();
+		if outcome == OUTCOME_ACCEPTED {
+			self.hop_submit_bytes.with_label_values(&[variant]).inc_by(payload_bytes);
+		}
+	}
+
+	pub fn inc_hop_ack(&self, variant: &str, ok: bool) {
+		self.hop_acks.with_label_values(&[variant, outcome_label(ok)]).inc();
 	}
 
 	// ---- end-of-variant summaries -------------------------------------------
@@ -557,6 +611,16 @@ impl PrometheusMetrics {
 		}
 		if let Some(v) = result.read_bytes_per_sec {
 			self.result_read_bytes_per_sec.with_label_values(&[variant]).set(v);
+		}
+		for (phase, utilization) in [
+			("write", result.write_client_cpu_utilization),
+			("read", result.read_client_cpu_utilization),
+		] {
+			if let Some(utilization) = utilization {
+				self.result_client_cpu_utilization
+					.with_label_values(&[variant, phase])
+					.set(utilization);
+			}
 		}
 	}
 
@@ -776,6 +840,107 @@ mod tests {
 		assert!(txt.contains("bulletin_stress_runs_total{outcome=\"ok\"} 2"));
 		assert!(txt.contains("bulletin_stress_runs_total{outcome=\"failed\"} 1"));
 		assert!(txt.contains("bulletin_stress_runs_total{outcome=\"cancelled\"} 1"));
+	}
+
+	#[test]
+	fn hop_read_phase_counters() {
+		let m = PrometheusMetrics::for_tests();
+		let variant = "hop-read-c8";
+		m.inc_hop_submit(variant, "rate_limited", 0);
+		m.inc_hop_submit(variant, OUTCOME_ACCEPTED, 1024);
+		m.inc_hop_submit(variant, OUTCOME_ACCEPTED, 1024);
+		m.inc_reads(variant, true, 1, 1024);
+		m.inc_reads(variant, false, 1, 0);
+		m.inc_hop_ack(variant, true);
+		m.inc_hop_ack(variant, false);
+
+		let txt = encode(&m);
+		for line in [
+			"bulletin_stress_hop_submits_total{outcome=\"accepted\",variant=\"hop-read-c8\"} 2",
+			"bulletin_stress_hop_submits_total{outcome=\"rate_limited\",variant=\"hop-read-c8\"} 1",
+			"bulletin_stress_hop_submit_bytes_total{variant=\"hop-read-c8\"} 2048",
+			"bulletin_stress_reads_total{outcome=\"success\",variant=\"hop-read-c8\"} 1",
+			"bulletin_stress_reads_total{outcome=\"failure\",variant=\"hop-read-c8\"} 1",
+			"bulletin_stress_read_bytes_total{variant=\"hop-read-c8\"} 1024",
+			"bulletin_stress_hop_acks_total{outcome=\"success\",variant=\"hop-read-c8\"} 1",
+			"bulletin_stress_hop_acks_total{outcome=\"failure\",variant=\"hop-read-c8\"} 1",
+		] {
+			assert!(
+				txt.contains(line),
+				"a dashboard separates the fill, claim and ack phases by these series; missing \
+				 {line} in:\n{txt}"
+			);
+		}
+	}
+
+	#[test]
+	fn millisecond_latency_buckets() {
+		let m = PrometheusMetrics::for_tests();
+		m.observe_latency("hop-read-w8-c8", LatencyKind::Retrieval, Duration::from_millis(3));
+		m.observe_latency("hop-read-w8-c8", LatencyKind::Retrieval, Duration::from_millis(40));
+
+		let txt = encode(&m);
+		assert_eq!(
+			(
+				bucket_count(&txt, "bulletin_stress_latency_seconds", "0.0025"),
+				bucket_count(&txt, "bulletin_stress_latency_seconds", "0.005"),
+				bucket_count(&txt, "bulletin_stress_latency_seconds", "0.05"),
+			),
+			(0, 1, 2),
+			"a 3 ms request and a 40 ms request must be in different buckets; HOP claims and \
+			 Bitswap reads on a local network take a few milliseconds, and one 25 ms bucket \
+			 makes their percentiles useless"
+		);
+	}
+
+	#[test]
+	fn run_and_instance_labels() {
+		let identity = crate::identity::RunIdentity::new(
+			Some("run-1".to_string()),
+			Some("host-a".to_string()),
+		)
+		.expect("invalid test identity");
+		let m = PrometheusMetrics::new(identity.metric_labels()).expect("registration failure");
+		m.inc_accepted("32KB", 32768, 32900);
+		m.run_finished(RunOutcome::Ok);
+
+		let txt = encode(&m);
+		for family in ["bulletin_stress_tx_accepted_bytes_total{", "bulletin_stress_runs_total{"] {
+			let series = txt
+				.lines()
+				.find(|line| line.starts_with(family))
+				.unwrap_or_else(|| panic!("missing series {family} in:\n{txt}"));
+			for label in ["run_id=\"run-1\"", "instance_id=\"host-a\""] {
+				assert!(
+					series.contains(label),
+					"every series must have both ids, so `sum by (run_id)` adds the instances \
+					 of one run and `instance_id` separates them; missing {label} in {series}"
+				);
+			}
+		}
+	}
+
+	#[test]
+	fn client_cpu_result_gauge() {
+		let m = PrometheusMetrics::for_tests();
+		m.record_result(&ScenarioResult {
+			variant: "hop-read-w8-c32".into(),
+			write_client_cpu_utilization: Some(0.25),
+			read_client_cpu_utilization: Some(0.9),
+			..Default::default()
+		});
+
+		let txt = encode(&m);
+		for line in [
+			"bulletin_stress_result_client_cpu_utilization{phase=\"write\",variant=\"hop-read-w8-c32\"} 0.25",
+			"bulletin_stress_result_client_cpu_utilization{phase=\"read\",variant=\"hop-read-w8-c32\"} 0.9",
+		] {
+			assert!(
+				txt.contains(line),
+				"a dashboard uses this series to show that a throughput result is a limit of \
+				 the stress tool; missing {line} in:\n{txt}"
+			);
+		}
 	}
 
 	#[test]

@@ -299,6 +299,127 @@ async fn test_parachain_hop() -> Result<()> {
 	Ok(())
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn test_parachain_hop_read_throughput_duration() -> Result<()> {
+	let _ = tracing_subscriber::fmt().with_env_filter("info").try_init();
+
+	let network = get_parachain_network().await?;
+	let collator1_url = zombienet_common::get_node_ws_url(&network, "collator-1")?;
+	let collator2_url = zombienet_common::get_node_ws_url(&network, "collator-2")?;
+	let ws_urls = format!("{collator1_url},{collator2_url}");
+	let cycle_item_count = 8;
+
+	let output = zombienet_common::cli_runner::run_stress_test(
+		&ws_urls,
+		&[
+			"hop",
+			"read-throughput",
+			"--items",
+			&cycle_item_count.to_string(),
+			"--payload-size",
+			"65536",
+			"--writers",
+			"2",
+			"--concurrency",
+			"2",
+			"--duration",
+			"5",
+		],
+	)
+	.await?;
+
+	assert_eq!(output.exit_code, 0, "CLI should exit successfully");
+	let [result] = output.results.as_slice() else {
+		panic!("expected one read-throughput result, got {}", output.results.len());
+	};
+	assert!(
+		result.total_submitted > cycle_item_count &&
+			result.total_submitted.is_multiple_of(cycle_item_count),
+		"--duration must repeat complete cycles of {cycle_item_count} entries until the time \
+		 is over, got {} entries",
+		result.total_submitted
+	);
+	assert!(
+		result.duration.as_secs() >= 5,
+		"the run must continue for the full --duration, got {:?}",
+		result.duration
+	);
+	assert_eq!(
+		result.successful_reads,
+		Some(result.total_submitted),
+		"every cycle must claim all of its entries"
+	);
+	assert_eq!(
+		result.total_errors, 0,
+		"the ack phase of each cycle must release the pool for the next cycle"
+	);
+
+	Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn test_parachain_hop_read_throughput() -> Result<()> {
+	let _ = tracing_subscriber::fmt().with_env_filter("info").try_init();
+
+	let network = get_parachain_network().await?;
+	let collator1_url = zombienet_common::get_node_ws_url(&network, "collator-1")?;
+	let collator2_url = zombienet_common::get_node_ws_url(&network, "collator-2")?;
+	let ws_urls = format!("{collator1_url},{collator2_url}");
+	let item_count = 16;
+	let payload_size = 256 * 1024;
+
+	let output = zombienet_common::cli_runner::run_stress_test(
+		&ws_urls,
+		&[
+			"hop",
+			"read-throughput",
+			"--items",
+			&item_count.to_string(),
+			"--payload-size",
+			&payload_size.to_string(),
+			"--hop-submitters",
+			"3",
+			"--writers",
+			"4",
+			"--concurrency",
+			"4",
+		],
+	)
+	.await?;
+
+	assert_eq!(output.exit_code, 0, "CLI should exit successfully");
+	let [result] = output.results.as_slice() else {
+		panic!("expected one read-throughput result, got {}", output.results.len());
+	};
+	assert_eq!(
+		result.variant, "hop-read-w4-c4",
+		"dashboards compare writer and reader counts by the variant label"
+	);
+	assert_eq!(
+		result.total_submitted, item_count,
+		"parallel writers with different accounts must add every item before the read phase"
+	);
+	assert!(
+		result.throughput_bytes_per_sec > 0.0,
+		"the result must report the fill-phase byte rate as write throughput, got {}",
+		result.throughput_bytes_per_sec
+	);
+	assert_eq!(
+		result.successful_reads,
+		Some(item_count),
+		"the parallel readers must claim every entry exactly once"
+	);
+	assert_eq!(result.data_verified, Some(true), "every claim must match the content hash");
+	assert_eq!(result.total_errors, 0, "fill, claim and ack must not fail");
+	let read_bytes_per_sec = result.read_bytes_per_sec.unwrap_or_default();
+	assert!(
+		read_bytes_per_sec > 0.0,
+		"the result must report the claim-phase byte rate, got {read_bytes_per_sec}"
+	);
+
+	Ok(())
+}
+
 // ============================================================================
 // Bulk Bitswap read test (upload first, then read)
 // ============================================================================

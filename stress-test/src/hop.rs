@@ -130,11 +130,10 @@ fn submitter_multi_signature(submitter: &Keypair, msg: &[u8]) -> Vec<u8> {
 
 /// `blake2_256(HOP_SUBMIT_CONTEXT || blake2_256(data) || submit_timestamp.to_le_bytes())`
 /// — must match the runtime pallet's reconstruction byte-for-byte.
-fn submit_signing_payload(data: &[u8], submit_timestamp: u64) -> [u8; 32] {
-	let data_hash = client::blake2b_256(data);
+fn submit_signing_payload(data_hash: &[u8; 32], submit_timestamp: u64) -> [u8; 32] {
 	let mut buf = Vec::with_capacity(HOP_SUBMIT_CONTEXT.len() + 32 + 8);
 	buf.extend_from_slice(HOP_SUBMIT_CONTEXT);
-	buf.extend_from_slice(&data_hash);
+	buf.extend_from_slice(data_hash);
 	buf.extend_from_slice(&submit_timestamp.to_le_bytes());
 	client::blake2b_256(&buf)
 }
@@ -160,17 +159,17 @@ pub async fn hop_submit(
 	recipients: &[RecipientKeypair],
 	submitter: &Keypair,
 ) -> Result<([u8; 32], SubmitResult, std::time::Duration)> {
-	let data_hex = format!("0x{}", hex::encode(data));
+	let data_hex = const_hex::encode_prefixed(data);
 	let recipient_hexes: Vec<String> = recipients
 		.iter()
-		.map(|r| format!("0x{}", hex::encode(r.scale_multi_signer())))
+		.map(|r| const_hex::encode_prefixed(r.scale_multi_signer()))
 		.collect();
 
+	let hash = client::blake2b_256(data);
 	let submit_timestamp = now_ms();
-	let payload = submit_signing_payload(data, submit_timestamp);
-	let signature_hex =
-		format!("0x{}", hex::encode(submitter_multi_signature(submitter, &payload)));
-	let signer_hex = format!("0x{}", hex::encode(submitter_multi_signer(submitter)));
+	let payload = submit_signing_payload(&hash, submit_timestamp);
+	let signature_hex = const_hex::encode_prefixed(submitter_multi_signature(submitter, &payload));
+	let signer_hex = const_hex::encode_prefixed(submitter_multi_signer(submitter));
 
 	let start = Instant::now();
 	let result: SubmitResult = ws
@@ -181,7 +180,6 @@ pub async fn hop_submit(
 		.await?;
 	let latency = start.elapsed();
 
-	let hash = client::blake2b_256(data);
 	Ok((hash, result, latency))
 }
 
@@ -191,17 +189,16 @@ pub async fn hop_claim(
 	hash: &[u8],
 	recipient: &RecipientKeypair,
 ) -> Result<(Vec<u8>, std::time::Duration)> {
-	let hash_hex = format!("0x{}", hex::encode(hash));
+	let hash_hex = const_hex::encode_prefixed(hash);
 	let payload = op_signing_payload(HOP_CLAIM_CONTEXT, hash);
 	let signature = recipient.sign_multi_signature(&payload);
-	let sig_hex = format!("0x{}", hex::encode(&signature));
+	let sig_hex = const_hex::encode_prefixed(&signature);
 
 	let start = Instant::now();
 	let data_hex: String = ws.request("hop_claim", rpc_params![hash_hex, sig_hex]).await?;
 	let latency = start.elapsed();
 
-	let data = hex::decode(data_hex.strip_prefix("0x").unwrap_or(&data_hex))
-		.context("decoding claimed data")?;
+	let data = const_hex::decode(&data_hex).context("decoding claimed data")?;
 	Ok((data, latency))
 }
 
@@ -216,10 +213,10 @@ pub async fn hop_ack(
 	hash: &[u8],
 	recipient: &RecipientKeypair,
 ) -> Result<std::time::Duration> {
-	let hash_hex = format!("0x{}", hex::encode(hash));
+	let hash_hex = const_hex::encode_prefixed(hash);
 	let payload = op_signing_payload(HOP_ACK_CONTEXT, hash);
 	let signature = recipient.sign_multi_signature(&payload);
-	let sig_hex = format!("0x{}", hex::encode(&signature));
+	let sig_hex = const_hex::encode_prefixed(&signature);
 
 	let start = Instant::now();
 	let outcome = ws.request::<(), _>("hop_ack", rpc_params![hash_hex, sig_hex]).await;
